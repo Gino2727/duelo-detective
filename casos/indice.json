@@ -1,5 +1,11 @@
 [
  {
+  "id": "la-torta-de-sofi",
+  "titulo": "La torta de Sofi",
+  "dificultad": "bebe",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "jaque-en-el-alfil",
   "titulo": "Jaque en El Alfil",
   "dificultad": "facil",
@@ -15,6 +21,12 @@
   "id": "nieve-sobre-el-lago",
   "titulo": "Nieve sobre el lago",
   "dificultad": "dificil",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "vendimia-amarga",
+  "titulo": "Vendimia amarga",
+  "dificultad": "extrema",
   "autor": "Duelo Detective"
  },
  {
