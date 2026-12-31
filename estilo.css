@@ -22,4 +22,5 @@ nav button.on{color:var(--ac);font-weight:700}
 .gesto{color:var(--mut);font-style:italic;font-size:.88rem;display:block;margin-bottom:4px}
 .bar{height:6px;background:#2a2f3a;border-radius:3px;margin:6px 0 10px}.bar i{display:block;height:100%;border-radius:3px;background:var(--ac);transition:width .6s}
 .fila{display:flex;gap:6px;margin-top:8px}.fila input{flex:1}.fila button{width:auto}
+a{color:var(--ac);font-weight:700}ol{padding-left:20px}li{margin:6px 0}
 .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.chk input{width:auto;margin-top:4px}

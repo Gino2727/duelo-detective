@@ -27,15 +27,30 @@ setInterval(() => {
   if (CASO && clave && !E.informe && !document.hidden) { E.seg++; const r = $('#reloj'); if (r) r.textContent = '⏱ ' + reloj(); if (E.seg % 10 === 0) salvar(); }
 }, 1000);
 
+function tutorial() {
+  const link = el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener', textContent: '🔑 Abrir Google AI Studio' });
+  const pasos = [
+    'Tocá el enlace de arriba y entrá con tu cuenta de Google. Tenés que ser mayor de 18.',
+    'Aceptá los términos si te los pide.',
+    'Si ya aparece una clave, usá esa. Si no, tocá «Create API key».',
+    'Copiá la clave.',
+    'Volvé acá, pegala en el recuadro y tocá «Entrar».'
+  ];
+  return card(el('h2', { textContent: '¿Cómo consigo la clave?' }), el('p', {}, link),
+    el('ol', {}, ...pasos.map(t => el('li', { textContent: t }))),
+    el('p', { className: 'mut', textContent: 'No hace falta tarjeta: no actives la facturación. La clave es como una contraseña, no la compartas ni la mandes por chat. Si se te escapa, borrala en la misma página y creá otra. En el plan gratis Google puede usar lo que escribas para mejorar sus productos.' }));
+}
+
 function pantallaClave() {
   const i = el('input', { type: 'password', placeholder: 'Pegá tu clave de Gemini', autocomplete: 'off' });
+  i.setAttribute('aria-label', 'Clave de Gemini');
   const m = el('p', { className: 'mut' });
   const b = boton('Entrar', async () => {
     b.disabled = true; m.textContent = 'Probando la clave…';
     try { await IA.cargarModelos(i.value.trim()); clave = i.value.trim(); guardar('clave', clave); render(); }
     catch (e) { m.textContent = 'No funcionó: ' + e.message; b.disabled = false; }
   }, 'pri full');
-  return [el('h1', { textContent: 'Duelo Detective' }), card(el('p', { textContent: 'Los sospechosos usan tu clave gratuita de Gemini. Queda guardada solo en este navegador.' }), i, b, m)];
+  return [el('h1', { textContent: 'Duelo Detective' }), card(el('p', { textContent: 'Los sospechosos usan tu clave gratuita de Gemini. Queda guardada solo en este navegador.' }), i, b, m), tutorial()];
 }
 
 async function cargarCatalogo() {
