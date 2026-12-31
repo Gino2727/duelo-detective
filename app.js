@@ -1,10 +1,13 @@
-const CASO = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(CASOS[0]), c => c.charCodeAt(0))));
+const DIFICULTADES = { bebe: 'Bebé', facil: 'Fácil', media: 'Mediana', dificil: 'Difícil', extrema: 'Extrema', L: 'L' };
+// Preguntas y minutos "esperables" según la dificultad, para el puntaje.
+const PAR = { bebe: [12, 10], facil: [25, 25], media: [35, 40], dificil: [50, 60], extrema: [70, 90], L: [90, 120] };
+let CASO = null, INDICE = null, errorCatalogo = '';
 const $ = s => document.querySelector(s);
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const nuevo = () => ({ seg: 0, preguntas: 0, pruebas: [], pedidas: {}, chats: {}, notas: '', informe: null });
-let E = leer('caso_' + CASO.id, nuevo()), clave = leer('clave', ''), vista = 'caso', actual = CASO.sospechosos[0].id;
-const pendientes = {}, avisos = {};
+let E = nuevo(), clave = leer('clave', ''), vista = 'caso', actual = '';
+let pendientes = {}, avisos = {}, borradores = {};
 const salvar = () => guardar('caso_' + CASO.id, E);
 
 function el(tag, props = {}, ...hijos) {
@@ -21,7 +24,7 @@ const llego = p => E.pedidas[p.id] !== undefined && E.preguntas >= E.pedidas[p.i
 const reloj = () => `${Math.floor(E.seg / 60)}:${String(E.seg % 60).padStart(2, '0')}`;
 
 setInterval(() => {
-  if (clave && !E.informe && !document.hidden) { E.seg++; const r = $('#reloj'); if (r) r.textContent = '⏱ ' + reloj(); if (E.seg % 10 === 0) salvar(); }
+  if (CASO && clave && !E.informe && !document.hidden) { E.seg++; const r = $('#reloj'); if (r) r.textContent = '⏱ ' + reloj(); if (E.seg % 10 === 0) salvar(); }
 }, 1000);
 
 function pantallaClave() {
@@ -35,10 +38,37 @@ function pantallaClave() {
   return [el('h1', { textContent: 'Duelo Detective' }), card(el('p', { textContent: 'Los sospechosos usan tu clave gratuita de Gemini. Queda guardada solo en este navegador.' }), i, b, m)];
 }
 
+async function cargarCatalogo() {
+  try { INDICE = await (await fetch('casos/indice.json', { cache: 'no-cache' })).json(); }
+  catch { errorCatalogo = 'No pude cargar el catálogo. Recargá la página.'; }
+  render();
+}
+
+async function abrir(id) {
+  try {
+    const t = await (await fetch(`casos/${id}.txt`, { cache: 'no-cache' })).text();
+    CASO = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0))));
+  } catch { errorCatalogo = 'No pude abrir ese caso.'; return render(); }
+  E = leer('caso_' + id, nuevo()); pendientes = {}; avisos = {}; borradores = {};
+  actual = CASO.sospechosos[0].id; vista = 'caso'; errorCatalogo = ''; render(); window.scrollTo(0, 0);
+}
+
+function vCatalogo() {
+  const lista = (INDICE || []).map(c => boton('', () => abrir(c.id), 'full'));
+  (INDICE || []).forEach((c, i) => {
+    const g = leer('caso_' + c.id, null);
+    const estado = g?.informe ? `Resuelto: ${g.informe.total}/100` : g?.preguntas ? 'En curso' : 'Sin empezar';
+    lista[i].append(el('b', { textContent: c.titulo }), el('div', { className: 'mut', textContent: `Dificultad ${DIFICULTADES[c.dificultad] || c.dificultad} · ${estado} · por ${c.autor}` }));
+  });
+  return [el('h1', { textContent: 'Catálogo de casos' }), errorCatalogo ? el('p', { className: 'mut', textContent: errorCatalogo }) : null,
+    ...(INDICE ? lista : [el('p', { className: 'mut', textContent: 'Cargando…' })]),
+    boton('Cambiar clave', () => { clave = ''; guardar('clave', ''); render(); }, 'full')];
+}
+
 function vCaso() {
-  return [el('h1', { textContent: CASO.titulo }), card(el('p', { textContent: CASO.intro })),
+  return [el('h1', { textContent: CASO.titulo }), el('p', { className: 'mut', textContent: 'Dificultad ' + DIFICULTADES[CASO.dificultad] }), card(el('p', { textContent: CASO.intro })),
     card(el('h2', { textContent: 'Cómo jugar' }), el('p', { textContent: 'Revisá la escena, pedí pericias e interrogá. En un interrogatorio podés adjuntar una prueba para confrontar. Las pericias tardan: llegan a medida que hacés preguntas. Cuando estés seguro, acusá. Cuentan el acierto, las pruebas, la cantidad de preguntas y el tiempo.' })),
-    boton('Cambiar clave', () => { clave = ''; guardar('clave', ''); render(); }, 'full'),
+    boton('← Volver al catálogo', () => { salvar(); CASO = null; render(); }, 'full'),
     boton('Reiniciar el caso', () => { if (confirm('¿Borrar tu avance en este caso?')) { E = nuevo(); salvar(); render(); } }, 'full')];
 }
 
@@ -93,10 +123,9 @@ async function enviar(s, texto, pid) {
     c.nervios = num(r.nervios, c.nervios); c.confianza = num(r.confianza, c.confianza);
     turno.el = r; c.turnos.push(turno); E.preguntas++; delete avisos[s.id]; salvar();
   } catch (e) { avisos[s.id] = '⚠️ ' + e.message; borradores[s.id] = { t: texto, p: pid || '' }; }
-  finally { delete pendientes[s.id]; if (vista === 'sala') render(); }
+  finally { if (caso === E) { delete pendientes[s.id]; if (vista === 'sala') render(); } }
 }
 
-const borradores = {};
 function vSala() {
   const s = CASO.sospechosos.find(x => x.id === actual), c = chat(s.id), b = borradores[s.id] ||= { t: '', p: '' };
   const tabs = el('div', { className: 'tabs' }, ...CASO.sospechosos.map(x =>
@@ -129,12 +158,13 @@ function evaluar(culpable, motivo, elegidas) {
   const S = CASO.solucion;
   const ok = culpable === S.culpable;
   const aciertos = elegidas.filter(x => S.claves.includes(x)).length, sobran = elegidas.length - aciertos;
-  const pPruebas = Math.max(0, aciertos * 6 - sobran * 3);
-  const pPreg = Math.max(0, 8 - Math.max(0, E.preguntas - 25) * 0.3);
-  const pTiempo = Math.max(0, 7 - Math.max(0, E.seg / 60 - 25) * 0.2);
+  const pPruebas = Math.max(0, (aciertos / S.claves.length) * 30 - sobran * 3);
+  const [parPreg, parMin] = PAR[CASO.dificultad];
+  const pPreg = Math.max(0, 8 * (1 - Math.max(0, E.preguntas - parPreg) / parPreg));
+  const pTiempo = Math.max(0, 7 * (1 - Math.max(0, E.seg / 60 - parMin) / parMin));
   let total = Math.round((ok ? 40 : 0) + (motivo === S.motivo ? 15 : 0) + pPruebas + pPreg + pTiempo);
   if (!ok) total = Math.min(total, 35);
-  const rango = total >= 92 ? 'A la altura de L' : total >= 78 ? 'Detective' : total >= 60 ? 'Inspector' : total >= 40 ? 'Agente' : 'Cadete';
+  const rango = total >= 92 && ['extrema', 'L'].includes(CASO.dificultad) ? 'A la altura de L' : total >= 78 ? 'Detective' : total >= 60 ? 'Inspector' : total >= 40 ? 'Agente' : 'Cadete';
   return { total, rango, ok, motivoOk: motivo === S.motivo, aciertos, sobran, preguntas: E.preguntas, tiempo: reloj() };
 }
 
@@ -159,9 +189,12 @@ function vAcusar() {
 const VISTAS = { caso: ['Expediente', vCaso], pruebas: ['Evidencia', vPruebas], sala: ['Interrogar', vSala], notas: ['Libreta', vNotas], acusar: ['Acusar', vAcusar] };
 function render() {
   const activo = document.activeElement?.placeholder === 'Tu pregunta…';
-  $('#top').replaceChildren(el('span', { textContent: '🕵️ Duelo Detective' }), clave ? el('span', { id: 'reloj', textContent: '⏱ ' + reloj() }) : '');
-  $('#app').replaceChildren(...(clave ? VISTAS[vista][1]() : pantallaClave()).filter(Boolean));
-  $('#nav').replaceChildren(...(clave ? Object.entries(VISTAS).map(([k, [n]]) => boton(n, () => { vista = k; render(); window.scrollTo(0, 0); }, k === vista ? 'on' : '')) : []));
+  $('#top').replaceChildren(el('span', { textContent: '🕵️ Duelo Detective' }), clave && CASO ? el('span', { id: 'reloj', textContent: '⏱ ' + reloj() }) : '');
+  const pantalla = !clave ? pantallaClave() : CASO ? VISTAS[vista][1]() : vCatalogo();
+  $('#app').replaceChildren(...pantalla.filter(Boolean));
+  $('#nav').style.display = clave && CASO ? 'flex' : 'none';
+  $('#nav').replaceChildren(...(clave && CASO ? Object.entries(VISTAS).map(([k, [n]]) => boton(n, () => { vista = k; render(); window.scrollTo(0, 0); }, k === vista ? 'on' : '')) : []));
   if (activo) document.querySelector('input[placeholder="Tu pregunta…"]')?.focus();
 }
 render();
+cargarCatalogo();

@@ -4,4 +4,6 @@ Juego policial: revisá la escena, pedí pericias e interrogá sospechosos inter
 
 Al entrar, pegá tu clave de Gemini. Se guarda solo en tu navegador; **nunca la subas a este repositorio**.
 
-Aviso de spoilers: no abras los archivos `caso-*.js`.
+Cada caso es un archivo en Python: ver [GUIA_CASOS.md](GUIA_CASOS.md).
+
+Aviso de spoilers: no abras `casos/fuente/`.

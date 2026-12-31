@@ -1,0 +1,29 @@
+# Cómo crear un caso
+
+Cada caso es un archivo en `casos/fuente/`, por ejemplo `muerte_de_juan.py`, con un diccionario `CASO`.
+Usá como modelo `jaque_en_el_alfil.py` (tiene spoilers).
+
+| Campo | Qué es |
+|---|---|
+| `id` | Único, en minúsculas y con guiones: `muerte-de-juan` |
+| `titulo`, `autor` | Nombre del caso y quién lo escribió |
+| `dificultad` | `bebe`, `facil`, `media`, `dificil`, `extrema` o `L` |
+| `intro` | Lo que lee el jugador al empezar |
+| `mundo` | Lo que saben todos los personajes (sin la solución) |
+| `escena` | Lista de `{id, nombre, texto}` |
+| `pericias` | Igual, más `espera`: preguntas que tarda en llegar |
+| `sospechosos` | `{id, nombre, rol, ficha, secreto, actitud, reacciones}` |
+| `solucion` | `{culpable, motivo, motivos, claves, relato}` |
+
+`secreto` es lo único que ese personaje sabe. `reacciones` indica cómo actúa ante una prueba (`id de prueba: indicación`).
+`motivo` es la posición del correcto en `motivos`, empezando en 0.
+
+## Publicarlo
+
+Subí el archivo a `casos/fuente/` (o mandá un pull request). GitHub ejecuta `construir.py`, que revisa el caso y lo agrega al catálogo. A mano: `python construir.py`.
+
+## Para que sea un buen caso
+
+- La solución tiene que deducirse de pruebas fijas, no depender de que un personaje confiese.
+- Cada sospechoso debería ocultar algo, aunque sea inocente.
+- Cuanto más difícil: más pistas falsas, más coartadas cubiertas y pruebas que solo sirven combinadas.

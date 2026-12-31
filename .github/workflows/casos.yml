@@ -1,0 +1,24 @@
+name: Construir casos
+on:
+  push:
+    branches: [main]
+    paths: ["casos/fuente/**", "construir.py"]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python construir.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add casos
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -m "Actualizar catálogo de casos"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
