@@ -62,7 +62,19 @@ function vCatalogo() {
   });
   return [el('h1', { textContent: 'Catálogo de casos' }), errorCatalogo ? el('p', { className: 'mut', textContent: errorCatalogo }) : null,
     ...(INDICE ? lista : [el('p', { className: 'mut', textContent: 'Cargando…' })]),
+    botonDiagnostico(),
     boton('Cambiar clave', () => { clave = ''; guardar('clave', ''); render(); }, 'full')];
+}
+
+function botonDiagnostico() {
+  const salida = el('p', { className: 'mut', style: 'white-space:pre-wrap' });
+  const b = boton('🔧 Probar conexión con la IA', async () => {
+    b.disabled = true; salida.textContent = 'Probando (puede tardar unos minutos)…';
+    try { await IA.diagnosticar(clave, l => salida.textContent += '\n' + l); }
+    catch (e) { salida.textContent = '❌ ' + e.message; }
+    b.disabled = false;
+  }, 'full');
+  return el('div', {}, b, salida);
 }
 
 function vCaso() {
@@ -110,7 +122,7 @@ async function enviar(s, texto, pid) {
   if (p) mio += `\n[El detective te muestra esta prueba: ${p.nombre}: ${p.texto}]`;
   const guia = p && s.reacciones[pid] ? `\n(Indicación para tu actuación, el detective no la ve: ${s.reacciones[pid]})` : '';
   const turno = { yo: texto, mio, prueba: p?.nombre };
-  pendientes[s.id] = turno; delete avisos[s.id]; render();
+  pendientes[s.id] = turno; avisos[s.id] = 'Está pensando…'; render();
   const contents = c.turnos.flatMap(t => [{ role: 'user', parts: [{ text: t.mio }] }, { role: 'model', parts: [{ text: t.el.respuesta }] }]);
   contents.push({ role: 'user', parts: [{ text: mio + guia }] });
   const caso = E;
