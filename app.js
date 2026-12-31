@@ -62,19 +62,7 @@ function vCatalogo() {
   });
   return [el('h1', { textContent: 'Catálogo de casos' }), errorCatalogo ? el('p', { className: 'mut', textContent: errorCatalogo }) : null,
     ...(INDICE ? lista : [el('p', { className: 'mut', textContent: 'Cargando…' })]),
-    botonDiagnostico(),
     boton('Cambiar clave', () => { clave = ''; guardar('clave', ''); render(); }, 'full')];
-}
-
-function botonDiagnostico() {
-  const salida = el('p', { className: 'mut', style: 'white-space:pre-wrap' });
-  const b = boton('🔧 Probar conexión con la IA', async () => {
-    b.disabled = true; salida.textContent = 'Probando (puede tardar unos minutos)…';
-    try { await IA.diagnosticar(clave, l => salida.textContent += '\n' + l); }
-    catch (e) { salida.textContent = '❌ ' + e.message; }
-    b.disabled = false;
-  }, 'full');
-  return el('div', {}, b, salida);
 }
 
 function vCaso() {
@@ -123,12 +111,11 @@ async function enviar(s, texto, pid) {
   const guia = p && s.reacciones[pid] ? `\n(Indicación para tu actuación, el detective no la ve: ${s.reacciones[pid]})` : '';
   const turno = { yo: texto, mio, prueba: p?.nombre };
   pendientes[s.id] = turno; avisos[s.id] = 'Está pensando…'; render();
-  const contents = c.turnos.flatMap(t => [{ role: 'user', parts: [{ text: t.mio }] }, { role: 'model', parts: [{ text: t.el.respuesta }] }]);
-  contents.push({ role: 'user', parts: [{ text: mio + guia }] });
+  const turnos = c.turnos.flatMap(t => [{ rol: 'user', texto: t.mio }, { rol: 'model', texto: t.el.respuesta }]);
+  turnos.push({ rol: 'user', texto: mio + guia });
   const caso = E;
   try {
-    const r = await IA.preguntar(clave, { systemInstruction: { parts: [{ text: sistema(s, c) }] }, contents, generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } },
-      a => { avisos[s.id] = a; if (vista === 'sala') render(); });
+    const r = await IA.preguntar(clave, sistema(s, c), turnos, a => { avisos[s.id] = a; if (vista === 'sala') render(); });
     if (caso !== E) return;
     if (!r.respuesta) throw new Error('Respuesta vacía, probá de nuevo.');
     const num = (v, d) => Number.isFinite(+v) ? Math.max(0, Math.min(100, +v)) : d;
@@ -157,7 +144,7 @@ function vSala() {
     const p = b.p; b.t = ''; b.p = ''; enviar(s, t, p); } }, inp, el('button', { textContent: 'Enviar', className: 'pri', disabled: !!pendientes[s.id] }));
   return [tabs, card(el('b', { textContent: s.nombre }), el('div', { className: 'mut', textContent: `${s.rol}. ${s.ficha}` }),
     el('div', { className: 'mut', textContent: 'Tensión visible' }), el('div', { className: 'bar' }, barra)),
-    ...msgs, avisos[s.id] ? el('p', { className: 'mut', textContent: avisos[s.id] }) : null,
+    ...msgs, avisos[s.id] ? el('p', { className: 'mut', style: 'white-space:pre-wrap', textContent: avisos[s.id] }) : null,
     sel, form];
 }
 

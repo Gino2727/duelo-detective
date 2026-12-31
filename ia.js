@@ -1,83 +1,88 @@
 // Conexión con Gemini. La clave vive solo en el navegador del jugador.
 const IA = (() => {
   const BASE = 'https://generativelanguage.googleapis.com/v1beta/';
-  let modelos = [], cola = Promise.resolve();
+  // Primero los livianos: responden más rápido y suelen tener más cupo gratis.
+  const PREFERIDOS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.6-flash'];
+  const ESPERA = 20000;
+  let candidatos = [], cola = Promise.resolve();
 
   async function pedir(ruta, clave, cuerpo) {
-    // Sin tiempo límite, un modelo que no responde deja el chat trabado.
-    const corte = new AbortController(), alarma = setTimeout(() => corte.abort(), 25000);
-    let r, d;
+    const corte = new AbortController(), alarma = setTimeout(() => corte.abort(), ESPERA);
     try {
-      r = await fetch(BASE + ruta, {
+      const r = await fetch(BASE + ruta, {
         method: cuerpo ? 'POST' : 'GET',
         headers: { 'x-goog-api-key': clave, 'Content-Type': 'application/json' },
         body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         signal: corte.signal
       });
-      d = await r.json().catch(() => ({}));
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { const e = new Error(d.error?.message || 'Error ' + r.status); e.status = r.status; e.detalle = JSON.stringify(d); throw e; }
+      return d;
     } catch (e) {
-      throw new Error(corte.signal.aborted ? 'Gemini no respondió en 25 segundos.' : 'No pude conectar con Gemini: ' + e.message);
+      if (corte.signal.aborted) throw new Error(`sin respuesta en ${ESPERA / 1000} s`);
+      throw e;
     } finally { clearTimeout(alarma); }
-    if (!r.ok) { const e = new Error(d.error?.message || 'Error ' + r.status); e.status = r.status; e.detalle = JSON.stringify(d); throw e; }
-    return d;
   }
 
   async function cargarModelos(clave) {
     const d = await pedir('models?pageSize=200', clave);
-    const ver = n => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [0, 0])[1]);
-    modelos = (d.models || [])
-      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-      .map(m => m.name)
-      .filter(n => /gemini.*flash/.test(n) && !/image|tts|live|audio|embed|transcribe|robotics/.test(n))
-      .sort((a, b) => /preview|exp/.test(a) - /preview|exp/.test(b) || ver(b) - ver(a) || /lite/.test(a) - /lite/.test(b) || a.length - b.length);
-    if (!modelos.length) throw new Error('Tu clave no muestra ningún modelo Flash disponible.');
-    return modelos;
+    const hay = (d.models || []).map(m => m.name.replace('models/', ''));
+    candidatos = PREFERIDOS.filter(m => hay.includes(m));
+    if (!candidatos.length) candidatos = hay.filter(n => /gemini.*flash/.test(n) && !/image|tts|live|audio|transcribe|preview/.test(n)).slice(0, 4);
+    if (!candidatos.length) throw new Error('Tu clave no muestra ningún modelo disponible.');
+    return candidatos;
   }
 
-  const espera = ms => new Promise(r => setTimeout(r, ms));
+  // Gemini tiene dos puertas de entrada; si una falla se prueba la otra.
+  async function clasica(clave, modelo, sistema, turnos) {
+    const d = await pedir(`models/${modelo}:generateContent`, clave, {
+      systemInstruction: { parts: [{ text: sistema }] },
+      contents: turnos.map(t => ({ role: t.rol, parts: [{ text: t.texto }] })),
+      generationConfig: { responseMimeType: 'application/json' }
+    });
+    return (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  }
 
-  async function intentar(clave, cuerpo, aviso) {
-    if (!modelos.length) await cargarModelos(clave);
-    for (let vuelta = 0; vuelta < 3; vuelta++) {
-      let limite = 0, ultimo;
-      for (const [i, m] of modelos.slice(0, 6).entries()) {
-        aviso(i ? `No respondió, pruebo otro modelo (${i + 1})…` : 'Está pensando…');
-        try {
-          const d = await pedir(m + ':generateContent', clave, cuerpo);
-          const t = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
-          const json = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
-          modelos = [m, ...modelos.filter(x => x !== m)]; // el que anduvo va primero
-          return json;
-        } catch (e) {
-          ultimo = e;
-          if (/API key|API_KEY/i.test(e.detalle || '') || e.status === 401) throw e;
-          if (e.status === 429) limite = Math.max(limite, +((e.detalle || '').match(/"retryDelay":\s*"(\d+)/) || [0, 30])[1]);
-        }
+  async function interacciones(clave, modelo, sistema, turnos) {
+    const charla = turnos.map(t => (t.rol === 'user' ? 'DETECTIVE: ' : 'VOS: ') + t.texto).join('\n');
+    const d = await pedir('interactions', clave, {
+      model: modelo, system_instruction: sistema, store: false,
+      input: 'Conversación hasta ahora:\n' + charla + '\nRespondé el último mensaje del detective con el JSON pedido.'
+    });
+    return (d.steps || []).filter(s => s.type === 'model_output').flatMap(s => s.content || []).map(c => c.text || '').join('');
+  }
+
+  function leerJSON(t) {
+    try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); }
+    catch { throw new Error('contestó en un formato que no pude leer'); }
+  }
+
+  async function intentar(clave, sistema, turnos, aviso) {
+    if (!candidatos.length) await cargarModelos(clave);
+    const caminos = [
+      ...candidatos.slice(0, 4).map(m => [m, clasica]),
+      ...candidatos.slice(0, 2).map(m => [m, interacciones])
+    ];
+    const fallos = [];
+    for (const [i, [modelo, via]] of caminos.entries()) {
+      aviso(`Está pensando… (intento ${i + 1} de ${caminos.length}, ${modelo})`);
+      try {
+        const json = leerJSON(await via(clave, modelo, sistema, turnos));
+        candidatos = [modelo, ...candidatos.filter(x => x !== modelo)]; // el que anduvo va primero
+        return json;
+      } catch (e) {
+        if (/API key not valid|API_KEY_INVALID/i.test(e.detalle || '')) throw new Error('La clave no es válida. Cambiala desde el Expediente.');
+        fallos.push(`• ${modelo}${via === interacciones ? ' (vía 2)' : ''}: ${e.status || ''} ${e.message.slice(0, 120)}`);
       }
-      if (!limite) throw ultimo;
-      if (limite > 90 || vuelta === 2) throw new Error('Llegaste al límite gratuito. Probá más tarde; tu avance queda guardado.');
-      for (let s = limite + 1; s > 0; s--) { aviso(`Límite gratuito: espero ${s} s…`); await espera(1000); }
-      aviso('…');
     }
+    throw new Error('Ningún modelo respondió. Mandá una captura de esto:\n' + fallos.join('\n'));
   }
 
   // Los pedidos salen de a uno para no chocar con el límite por minuto.
-  function preguntar(clave, cuerpo, aviso) {
-    const p = cola.then(() => intentar(clave, cuerpo, aviso));
+  function preguntar(clave, sistema, turnos, aviso) {
+    const p = cola.then(() => intentar(clave, sistema, turnos, aviso));
     cola = p.catch(() => {});
     return p;
   }
-  // Prueba cada modelo con un pedido mínimo y cuenta qué pasó.
-  async function diagnosticar(clave, informar) {
-    const lista = await cargarModelos(clave);
-    for (const m of lista.slice(0, 6)) {
-      const inicio = Date.now(), nombre = m.replace('models/', '');
-      try {
-        await pedir(m + ':generateContent', clave, { contents: [{ role: 'user', parts: [{ text: 'Respondé: ok' }] }] });
-        informar(`✅ ${nombre} (${Math.round((Date.now() - inicio) / 1000)} s)`);
-      } catch (e) { informar(`❌ ${nombre}: ${e.status || ''} ${e.message.slice(0, 140)}`); }
-    }
-    informar('Listo.');
-  }
-  return { cargarModelos, preguntar, diagnosticar };
+  return { cargarModelos, preguntar };
 })();
