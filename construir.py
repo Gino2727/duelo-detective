@@ -26,6 +26,7 @@ def validar(c):
     assert all(isinstance(p.get("espera"), int) for p in c["pericias"]), "cada pericia necesita 'espera'"
     pruebas = [p["id"] for p in c["escena"] + c["pericias"]]
     for p in c["pericias"]:
+        assert set(p.get("pista", {}).get("escena", [])) <= set(pruebas), f"{p['id']}: pista con una escena que no existe"
         assert set(p.get("requiere", [])) <= set(pruebas), f"{p['id']}: requiere una prueba que no existe"
     assert len(pruebas) == len(set(pruebas)), "hay ids de prueba repetidos"
     for s in c["sospechosos"]:

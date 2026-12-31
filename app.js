@@ -21,6 +21,28 @@ const todas = () => [...CASO.escena, ...CASO.pericias];
 const prueba = id => todas().find(p => p.id === id);
 const tengo = id => { if (!E.pruebas.includes(id)) { E.pruebas.push(id); salvar(); } };
 const llego = p => E.pedidas[p.id] !== undefined && E.preguntas >= E.pedidas[p.id] + p.espera;
+// Una pericia se descubre por algo visto en la escena o nombrado en un interrogatorio.
+const simple = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function descubierta(p) {
+  if (E.pedidas[p.id] !== undefined || E.ayudas?.includes(p.id)) return true;
+  if (!(p.requiere || []).every(x => E.pruebas.includes(x))) return false;
+  if (!p.pista) return true;
+  if (p.pista.escena.some(x => E.pruebas.includes(x))) return true;
+  if (!p.pista.palabras.length) return false;
+  const dicho = simple(Object.values(E.chats).flatMap(c => c.turnos.map(t => t.yo + ' ' + t.el.respuesta)).join(' '));
+  return new RegExp('\\b(' + p.pista.palabras.join('|') + ')').test(dicho);
+}
+const disponibles = () => CASO.pericias.filter(descubierta);
+const pedirPericia = p => { E.pedidas[p.id] = E.preguntas; salvar(); render(); };
+
+function pedirAyuda() {
+  // Primero una que ya se pueda pedir; si todas exigen algo de la escena, se destraba igual.
+  const ocultas = CASO.pericias.filter(p => !descubierta(p));
+  const p = ocultas.find(x => (x.requiere || []).every(r => E.pruebas.includes(r))) || ocultas[0];
+  if (!p || !confirm('El fiscal te sugiere una pericia. Cuesta 3 puntos. ¿Pedir ayuda?')) return;
+  (E.ayudas ||= []).push(p.id); salvar(); render();
+}
+
 const reloj = () => `${Math.floor(E.seg / 60)}:${String(E.seg % 60).padStart(2, '0')}`;
 
 setInterval(() => {
@@ -91,14 +113,15 @@ function vPruebas() {
   const escena = CASO.escena.map(p => E.pruebas.includes(p.id)
     ? card(el('b', { textContent: p.nombre }), el('p', { textContent: p.texto }))
     : boton('🔍 Revisar: ' + p.nombre, () => { tengo(p.id); render(); }, 'full'));
-  // Algunas pericias aparecen recién cuando tenés lo necesario para pedirlas.
-  const peri = CASO.pericias.filter(p => (p.requiere || []).every(x => E.pruebas.includes(x))).map(p => {
-    if (E.pedidas[p.id] === undefined) return boton('🧪 Pedir: ' + p.nombre, () => { E.pedidas[p.id] = E.preguntas; salvar(); render(); }, 'full');
+  const peri = disponibles().map(p => {
+    if (E.pedidas[p.id] === undefined) return boton('🧪 Pedir: ' + p.nombre, () => pedirPericia(p), 'full');
     if (!llego(p)) return card(el('b', { textContent: p.nombre }), el('p', { className: 'mut', textContent: `En proceso. Llega en ${E.pedidas[p.id] + p.espera - E.preguntas} pregunta(s).` }));
     tengo(p.id);
     return card(el('b', { textContent: p.nombre }), el('p', { textContent: p.texto }));
   });
-  return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), el('p', { className: 'mut', textContent: 'Algunas se habilitan según lo que vayas encontrando.' }), ...peri];
+  const faltan = disponibles().length < CASO.pericias.length;
+  return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), el('p', { className: 'mut', textContent: 'Aparecen cuando encontrás un motivo para pedirlas: en la escena o en lo que se dice al interrogar.' }), ...peri,
+    faltan ? boton('💡 Estoy trabado: pedir ayuda (−3 puntos)', pedirAyuda, 'full') : null];
 }
 
 function sistema(s, c) {
@@ -129,14 +152,15 @@ async function enviar(s, texto, pid) {
   pendientes[s.id] = turno; avisos[s.id] = 'Está pensando…'; render();
   const turnos = c.turnos.flatMap(t => [{ rol: 'user', texto: t.mio }, { rol: 'model', texto: t.el.respuesta }]);
   turnos.push({ rol: 'user', texto: mio + guia });
-  const caso = E;
+  const caso = E, antes = new Set(disponibles().map(x => x.id));
   try {
     const r = await IA.preguntar(clave, sistema(s, c), turnos, a => { avisos[s.id] = a; if (vista === 'sala') render(); });
     if (caso !== E) return;
     if (!r.respuesta) throw new Error('Respuesta vacía, probá de nuevo.');
     const num = (v, d) => Number.isFinite(+v) ? Math.max(0, Math.min(100, +v)) : d;
     c.nervios = num(r.nervios, c.nervios); c.confianza = num(r.confianza, c.confianza);
-    turno.el = r; c.turnos.push(turno); E.preguntas++; delete avisos[s.id]; salvar();
+    turno.el = r; c.turnos.push(turno); E.preguntas++;
+    turno.nuevas = disponibles().filter(x => !antes.has(x.id)).map(x => x.id); delete avisos[s.id]; salvar();
   } catch (e) { avisos[s.id] = '⚠️ ' + e.message; borradores[s.id] = { t: texto, p: pid || '' }; }
   finally { if (caso === E) { delete pendientes[s.id]; if (vista === 'sala') render(); } }
 }
@@ -150,6 +174,12 @@ function vSala() {
   for (const t of [...c.turnos, pendientes[s.id]].filter(Boolean)) {
     msgs.push(el('div', { className: 'msg yo', textContent: t.yo + (t.prueba ? `\n📎 ${t.prueba}` : '') }));
     if (t.el) msgs.push(el('div', { className: 'msg el' }, el('span', { className: 'gesto', textContent: t.el.gesto || '' }), t.el.respuesta));
+    for (const id of t.nuevas || []) {
+      const p = CASO.pericias.find(x => x.id === id);
+      if (!p) continue;
+      const pedida = E.pedidas[id] !== undefined;
+      msgs.push(boton(pedida ? `✔ Pedida: ${p.nombre} (ver en Evidencia)` : `💡 Nueva pista. Pedir: ${p.nombre}`, () => { if (!pedida) pedirPericia(p); }, 'full'));
+    }
   }
   const sel = el('select', { onchange: () => b.p = sel.value }, el('option', { value: '', textContent: 'Sin prueba adjunta' }),
     ...E.pruebas.map(id => el('option', { value: id, textContent: '📎 ' + prueba(id).nombre })));
@@ -177,7 +207,8 @@ function evaluar(culpable, motivo, elegidas) {
   const [parPreg, parMin] = PAR[CASO.dificultad];
   const pPreg = Math.max(0, 8 * (1 - Math.max(0, E.preguntas - parPreg) / parPreg));
   const pTiempo = Math.max(0, 7 * (1 - Math.max(0, E.seg / 60 - parMin) / parMin));
-  let total = Math.round((ok ? 40 : 0) + (motivo === S.motivo ? 15 : 0) + pPruebas + pPreg + pTiempo);
+  let total = Math.round((ok ? 40 : 0) + (motivo === S.motivo ? 15 : 0) + pPruebas + pPreg + pTiempo - 3 * (E.ayudas?.length || 0));
+  total = Math.max(0, total);
   if (!ok) total = Math.min(total, 35);
   const rango = total >= 92 && ['extrema', 'L'].includes(CASO.dificultad) ? 'A la altura de L' : total >= 78 ? 'Detective' : total >= 60 ? 'Inspector' : total >= 40 ? 'Agente' : 'Cadete';
   return { total, rango, ok, motivoOk: motivo === S.motivo, aciertos, sobran, preguntas: E.preguntas, tiempo: reloj() };
