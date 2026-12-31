@@ -11,7 +11,7 @@ Usá como modelo `jaque_en_el_alfil.py` (tiene spoilers).
 | `intro` | Lo que lee el jugador al empezar |
 | `mundo` | Lo que saben todos los personajes (sin la solución) |
 | `escena` | Lista de `{id, nombre, texto}` |
-| `pericias` | Igual, más `espera`: preguntas que tarda en llegar |
+| `pericias` | Igual, más `espera`: preguntas que tarda en llegar; opcional `requiere`: ids que hay que tener para que aparezca |
 | `sospechosos` | `{id, nombre, rol, ficha, secreto, actitud, reacciones}` |
 | `solucion` | `{culpable, motivo, motivos, claves, relato}` |
 

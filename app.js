@@ -76,13 +76,14 @@ function vPruebas() {
   const escena = CASO.escena.map(p => E.pruebas.includes(p.id)
     ? card(el('b', { textContent: p.nombre }), el('p', { textContent: p.texto }))
     : boton('🔍 Revisar: ' + p.nombre, () => { tengo(p.id); render(); }, 'full'));
-  const peri = CASO.pericias.map(p => {
+  // Algunas pericias aparecen recién cuando tenés lo necesario para pedirlas.
+  const peri = CASO.pericias.filter(p => (p.requiere || []).every(x => E.pruebas.includes(x))).map(p => {
     if (E.pedidas[p.id] === undefined) return boton('🧪 Pedir: ' + p.nombre, () => { E.pedidas[p.id] = E.preguntas; salvar(); render(); }, 'full');
     if (!llego(p)) return card(el('b', { textContent: p.nombre }), el('p', { className: 'mut', textContent: `En proceso. Llega en ${E.pedidas[p.id] + p.espera - E.preguntas} pregunta(s).` }));
     tengo(p.id);
     return card(el('b', { textContent: p.nombre }), el('p', { textContent: p.texto }));
   });
-  return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), ...peri];
+  return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), el('p', { className: 'mut', textContent: 'Algunas se habilitan según lo que vayas encontrando.' }), ...peri];
 }
 
 function sistema(s, c) {

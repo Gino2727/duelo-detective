@@ -4,5 +4,23 @@
   "titulo": "Jaque en El Alfil",
   "dificultad": "facil",
   "autor": "Duelo Detective"
+ },
+ {
+  "id": "la-ultima-funcion",
+  "titulo": "La última función",
+  "dificultad": "media",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "nieve-sobre-el-lago",
+  "titulo": "Nieve sobre el lago",
+  "dificultad": "dificil",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "el-contador",
+  "titulo": "El Contador",
+  "dificultad": "L",
+  "autor": "Duelo Detective"
  }
 ]
