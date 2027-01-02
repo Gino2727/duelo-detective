@@ -34,10 +34,31 @@ function descubierta(p) {
   return new RegExp('\\b(' + p.pista.palabras.join('|') + ')').test(dicho);
 }
 const disponibles = () => CASO.pericias.filter(descubierta);
+// Los sospechosos también se descubren: por una prueba o porque alguien los nombra.
+function conocido(s) {
+  if (!s.pista || E.chats[s.id]?.turnos.length || E.ayudas?.includes('s:' + s.id)) return true;
+  if (s.pista.escena.some(x => E.pruebas.includes(x))) return true;
+  const dicho = simple(Object.values(E.chats).flatMap(c => c.turnos.map(t => t.yo + ' ' + t.el.respuesta)).join(' '));
+  return s.pista.palabras.length > 0 && new RegExp('\\b(' + s.pista.palabras.join('|') + ')').test(dicho);
+}
+const conocidos = () => CASO.sospechosos.filter(conocido);
+
+function avisoSospechosos() {
+  const nuevos = conocidos().filter(s => s.pista && !(E.avisados || []).includes(s.id) && !E.chats[s.id]?.turnos.length);
+  if (!nuevos.length || E.informe) return null;
+  const visto = () => { E.avisados = [...(E.avisados || []), ...nuevos.map(s => s.id)]; salvar(); };
+  return card(...nuevos.map(s => boton(`👤 Nuevo sospechoso: ${s.nombre}. ${s.porque || ''}`, () => { visto(); actual = s.id; vista = 'sala'; render(); window.scrollTo(0, 0); }, 'full')),
+    boton('Entendido', () => { visto(); render(); }, 'full'));
+}
 const pedirPericia = p => { E.pedidas[p.id] = E.preguntas; salvar(); render(); };
 
 function pedirAyuda() {
   // Primero una que ya se pueda pedir; si todas exigen algo de la escena, se destraba igual.
+  const persona = CASO.sospechosos.find(s => !conocido(s));
+  if (persona) {
+    if (!confirm('El fiscal te sugiere a alguien para interrogar. Cuesta 3 puntos. ¿Pedir ayuda?')) return;
+    (E.ayudas ||= []).push('s:' + persona.id); salvar(); return render();
+  }
   const ocultas = CASO.pericias.filter(p => !descubierta(p));
   const p = ocultas.find(x => (x.requiere || []).every(r => E.pruebas.includes(r))) || ocultas[0];
   if (!p || !confirm('El fiscal te sugiere una pericia. Cuesta 3 puntos. ¿Pedir ayuda?')) return;
@@ -88,7 +109,7 @@ async function abrir(id) {
     CASO = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0))));
   } catch { errorCatalogo = 'No pude abrir ese caso.'; return render(); }
   E = leer('caso_' + id, nuevo()); pendientes = {}; avisos = {}; borradores = {};
-  actual = CASO.sospechosos[0].id; vista = 'caso'; mesa = null; errorCatalogo = ''; render(); window.scrollTo(0, 0);
+  actual = conocidos()[0].id; vista = 'caso'; mesa = null; errorCatalogo = ''; render(); window.scrollTo(0, 0);
 }
 
 function vCatalogo() {
@@ -123,7 +144,7 @@ function vPruebas() {
     tengo(p.id);
     return card(el('b', { textContent: p.nombre }), el('p', { textContent: p.texto }));
   });
-  const faltan = disponibles().length < CASO.pericias.length;
+  const faltan = disponibles().length < CASO.pericias.length || conocidos().length < CASO.sospechosos.length;
   return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), el('p', { className: 'mut', textContent: 'Aparecen cuando encontrás un motivo para pedirlas: en la escena o en lo que se dice al interrogar.' }), ...peri,
     faltan ? boton('💡 Estoy trabado: pedir ayuda (−3 puntos)', pedirAyuda, 'full') : null];
 }
@@ -171,8 +192,9 @@ async function enviar(s, texto, pid) {
 }
 
 function vSala() {
-  const s = CASO.sospechosos.find(x => x.id === actual), c = chat(s.id), b = borradores[s.id] ||= { t: '', p: '' };
-  const tabs = el('div', { className: 'tabs' }, ...CASO.sospechosos.map(x =>
+  const lista = conocidos();
+  const s = lista.find(x => x.id === actual) || lista[0], c = chat(s.id), b = borradores[s.id] ||= { t: '', p: '' };
+  const tabs = el('div', { className: 'tabs' }, ...lista.map(x =>
     boton(x.nombre.split(' ')[0] + (pendientes[x.id] ? ' …' : ''), () => { actual = x.id; render(); }, x.id === actual ? 'on' : '')));
   const barra = el('i'); barra.style.width = c.nervios + '%'; if (c.nervios > 65) barra.style.background = 'var(--bad)';
   const msgs = [];
@@ -194,6 +216,7 @@ function vSala() {
     ev.preventDefault(); const t = b.t.trim(); if (!t || pendientes[s.id]) return;
     const p = b.p; b.t = ''; b.p = ''; enviar(s, t, p); } }, inp, el('button', { textContent: 'Enviar', className: 'pri', disabled: !!pendientes[s.id] }));
   return [tabs, card(el('b', { textContent: s.nombre }), el('div', { className: 'mut', textContent: `${s.rol}. ${s.ficha}` }),
+    s.porque ? el('div', { className: 'mut', textContent: 'Por qué está en la lista: ' + s.porque }) : null,
     el('div', { className: 'mut', textContent: 'Tensión visible' }), el('div', { className: 'bar' }, barra)),
     ...msgs, avisos[s.id] ? el('p', { className: 'mut', style: 'white-space:pre-wrap', textContent: avisos[s.id] }) : null,
     sel, form];
@@ -260,7 +283,7 @@ function vAcusar() {
     el('h2', { textContent: 'Lo que estaban pensando' }),
     ...CASO.sospechosos.filter(s => E.chats[s.id]?.turnos.length).map(s => card(el('b', { textContent: s.nombre }),
       ...E.chats[s.id].turnos.map(t => el('p', { className: 'mut', textContent: `«${t.yo}» → ${t.el.pensamiento || '—'}` }))))];
-  const quien = el('select', {}, ...CASO.sospechosos.map(s => el('option', { value: s.id, textContent: s.nombre })));
+  const quien = el('select', {}, ...conocidos().map(s => el('option', { value: s.id, textContent: s.nombre })));
   const mot = el('select', {}, ...S.motivos.map((m, i) => ({ m, i })).sort((a, b) => a.m.localeCompare(b.m)).map(o => el('option', { value: o.i, textContent: o.m })));
   const reglas = (CASO.laboratorio?.factores || []).map(f => {
     const s = el('select', { className: 'regla' }, el('option', { value: -1, textContent: 'No importa' }), ...f.opciones.map((o, j) => el('option', { value: j, textContent: 'Tiene que ser: ' + o })));
@@ -278,7 +301,7 @@ function render() {
   const activo = document.activeElement?.placeholder === 'Tu pregunta…';
   $('#top').replaceChildren(el('span', { textContent: '🕵️ Duelo Detective' }), clave && CASO ? el('span', { id: 'reloj', textContent: '⏱ ' + reloj() }) : '');
   const pantalla = !clave ? pantallaClave() : CASO ? VISTAS[vista][1]() : vCatalogo();
-  $('#app').replaceChildren(...pantalla.filter(Boolean));
+  $('#app').replaceChildren(...[clave && CASO ? avisoSospechosos() : null, ...pantalla].filter(Boolean));
   $('#nav').style.display = clave && CASO ? 'flex' : 'none';
   $('#nav').replaceChildren(...(clave && CASO ? Object.entries(VISTAS).filter(([k]) => k !== 'lab' || CASO.laboratorio).map(([k, [n]]) => boton(n, () => { vista = k; render(); window.scrollTo(0, 0); }, k === vista ? 'on' : '')) : []));
   if (activo) document.querySelector('input[placeholder="Tu pregunta…"]')?.focus();

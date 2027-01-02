@@ -35,6 +35,9 @@ def validar(c):
         for k in ("id", "nombre", "rol", "ficha", "secreto", "actitud", "reacciones"):
             assert k in s, f"sospechoso sin '{k}'"
         assert set(s["reacciones"]) <= set(pruebas), f"{s['id']}: reacciona a una prueba que no existe"
+    for s in c["sospechosos"]:
+        assert set(s.get("pista", {}).get("escena", [])) <= set(pruebas), f"{s['id']}: pista con una prueba que no existe"
+    assert any("pista" not in s for s in c["sospechosos"]), "al menos un sospechoso debe conocerse desde el principio"
     sol = c["solucion"]
     assert sol["culpable"] in [s["id"] for s in c["sospechosos"]], "el culpable no es un sospechoso"
     assert 0 <= sol["motivo"] < len(sol["motivos"]), "motivo fuera de rango"

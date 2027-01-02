@@ -17,6 +17,8 @@ Usá como modelo `jaque_en_el_alfil.py` (tiene spoilers).
 | `sospechosos` | `{id, nombre, rol, ficha, secreto, actitud, reacciones}` |
 | `solucion` | `{culpable, motivo, motivos, claves, relato}` |
 
+Los sospechosos también pueden tener `pista` (pruebas o palabras que los revelan) y `porque` (la razón que se le muestra al jugador). Sin `pista` aparecen desde el principio.
+
 `secreto` es lo único que ese personaje sabe. `reacciones` indica cómo actúa ante una prueba (`id de prueba: indicación`).
 `motivo` es la posición del correcto en `motivos`, empezando en 0.
 
