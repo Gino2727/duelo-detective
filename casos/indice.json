@@ -14,6 +14,13 @@
   "autor": "Duelo Detective"
  },
  {
+  "id": "la-maceta-loca",
+  "titulo": "La maceta loca",
+  "tema": "poderes",
+  "dificultad": "bebe",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "la-torta-de-sofi",
   "titulo": "La torta de Sofi",
   "tema": "real",
@@ -31,6 +38,13 @@
   "id": "la-lanza-serrada",
   "titulo": "La lanza serrada",
   "tema": "medieval",
+  "dificultad": "facil",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "las-voces-cruzadas",
+  "titulo": "Las voces cruzadas",
+  "tema": "poderes",
   "dificultad": "facil",
   "autor": "Duelo Detective"
  },
@@ -70,6 +84,13 @@
   "autor": "Duelo Detective"
  },
  {
+  "id": "la-sombra-prestada",
+  "titulo": "La sombra prestada",
+  "tema": "poderes",
+  "dificultad": "dificil",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "lluvia-acida",
   "titulo": "Lluvia ácida",
   "tema": "cyberpunk",
@@ -105,6 +126,13 @@
   "autor": "Duelo Detective"
  },
  {
+  "id": "el-apostador",
+  "titulo": "El que nunca pierde",
+  "tema": "poderes",
+  "dificultad": "extrema",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "vendimia-amarga",
   "titulo": "Vendimia amarga",
   "tema": "real",
@@ -122,6 +150,13 @@
   "id": "el-heraldo-de-ceniza",
   "titulo": "El Heraldo de Ceniza",
   "tema": "medieval",
+  "dificultad": "L",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "el-ultimo-sueno",
+  "titulo": "El último sueño",
+  "tema": "poderes",
   "dificultad": "L",
   "autor": "Duelo Detective"
  },
