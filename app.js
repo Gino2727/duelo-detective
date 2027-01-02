@@ -218,7 +218,7 @@ function vLab() {
   const filas = [L.conocido, ...hechas].map((c, n) => card(
     el('b', { textContent: (n ? `Prueba ${n}: ` : 'La noche del hecho: ') + (funciona(c) ? '✅ ' + L.exito : '❌ ' + L.fallo) }),
     el('div', { className: 'mut', textContent: c.map((v, i) => L.factores[i].opciones[v]).join(' · ') })));
-  return [el('h2', { textContent: 'Laboratorio' }), card(el('p', { textContent: L.intro })), card(...selects, probar), ...filas];
+  return [el('h2', { textContent: 'Laboratorio del poder' }), card(el('p', { textContent: L.intro })), card(...selects, probar), ...filas];
 }
 
 function vNotas() {
@@ -273,7 +273,7 @@ function vAcusar() {
       E.informe = evaluar(quien.value, +mot.value, [...document.querySelectorAll('.chk input:checked')].map(i => i.value), [...document.querySelectorAll('select.regla')].map(i => +i.value)); salvar(); render(); window.scrollTo(0, 0); }, 'pri full'))];
 }
 
-const VISTAS = { caso: ['Expediente', vCaso], pruebas: ['Evidencia', vPruebas], sala: ['Interrogar', vSala], lab: ['Laboratorio', vLab], notas: ['Libreta', vNotas], acusar: ['Acusar', vAcusar] };
+const VISTAS = { caso: ['Expediente', vCaso], pruebas: ['Evidencia', vPruebas], sala: ['Interrogar', vSala], lab: ['Poder', vLab], notas: ['Libreta', vNotas], acusar: ['Acusar', vAcusar] };
 function render() {
   const activo = document.activeElement?.placeholder === 'Tu pregunta…';
   $('#top').replaceChildren(el('span', { textContent: '🕵️ Duelo Detective' }), clave && CASO ? el('span', { id: 'reloj', textContent: '⏱ ' + reloj() }) : '');
