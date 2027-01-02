@@ -89,7 +89,7 @@ CASO = {'id': 'la-sombra-prestada',
                   'nombre': 'Dani Vidal',
                   'rol': 'nieta de Elsa',
                   'ficha': 'Estudia de noche.',
-                  'secreto': 'SOS LA CULPABLE. Heredaste el don: de noche, con vela encendida y viendo el '
+                  'secreto': 'SOS LA CULPABLE. Heredaste el don: con vela encendida y viendo el '
                              'objeto, tu sombra actúa donde haya luz. Recuperaste el broche de tu abuela. '
                              'Decís que dormías.',
                   'actitud': 'Cortante y lista.',
