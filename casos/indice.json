@@ -1,5 +1,12 @@
 [
  {
+  "id": "el-gato-sin-bateria",
+  "titulo": "El gato sin batería",
+  "tema": "cyberpunk",
+  "dificultad": "bebe",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "la-campana-muda",
   "titulo": "La campana muda",
   "tema": "medieval",
@@ -28,6 +35,13 @@
   "autor": "Duelo Detective"
  },
  {
+  "id": "sombra-en-el-mercado",
+  "titulo": "Sombra en el mercado",
+  "tema": "cyberpunk",
+  "dificultad": "facil",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "el-reloj-de-ambar",
   "titulo": "El reloj de ámbar",
   "tema": "poderes",
@@ -46,6 +60,20 @@
   "titulo": "La última función",
   "tema": "real",
   "dificultad": "media",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "memoria-alquilada",
+  "titulo": "Memoria alquilada",
+  "tema": "cyberpunk",
+  "dificultad": "media",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "lluvia-acida",
+  "titulo": "Lluvia ácida",
+  "tema": "cyberpunk",
+  "dificultad": "dificil",
   "autor": "Duelo Detective"
  },
  {
@@ -70,6 +98,13 @@
   "autor": "Duelo Detective"
  },
  {
+  "id": "el-dia-repetido",
+  "titulo": "El día repetido",
+  "tema": "cyberpunk",
+  "dificultad": "extrema",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "vendimia-amarga",
   "titulo": "Vendimia amarga",
   "tema": "real",
@@ -87,6 +122,13 @@
   "id": "el-heraldo-de-ceniza",
   "titulo": "El Heraldo de Ceniza",
   "tema": "medieval",
+  "dificultad": "L",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "protocolo-espejo",
+  "titulo": "Protocolo Espejo",
+  "tema": "cyberpunk",
   "dificultad": "L",
   "autor": "Duelo Detective"
  }
