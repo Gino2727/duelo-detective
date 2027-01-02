@@ -1,37 +1,85 @@
 [
  {
+  "id": "la-campana-muda",
+  "titulo": "La campana muda",
+  "tema": "medieval",
+  "dificultad": "bebe",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "la-torta-de-sofi",
   "titulo": "La torta de Sofi",
+  "tema": "real",
   "dificultad": "bebe",
   "autor": "Duelo Detective"
  },
  {
   "id": "jaque-en-el-alfil",
   "titulo": "Jaque en El Alfil",
+  "tema": "real",
   "dificultad": "facil",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "la-lanza-serrada",
+  "titulo": "La lanza serrada",
+  "tema": "medieval",
+  "dificultad": "facil",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "el-testamento-del-baron",
+  "titulo": "El testamento del barón",
+  "tema": "medieval",
+  "dificultad": "media",
   "autor": "Duelo Detective"
  },
  {
   "id": "la-ultima-funcion",
   "titulo": "La última función",
+  "tema": "real",
   "dificultad": "media",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "niebla-en-el-foso",
+  "titulo": "Niebla en el foso",
+  "tema": "medieval",
+  "dificultad": "dificil",
   "autor": "Duelo Detective"
  },
  {
   "id": "nieve-sobre-el-lago",
   "titulo": "Nieve sobre el lago",
+  "tema": "real",
   "dificultad": "dificil",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "el-asedio-de-piedralta",
+  "titulo": "El asedio de Piedralta",
+  "tema": "medieval",
+  "dificultad": "extrema",
   "autor": "Duelo Detective"
  },
  {
   "id": "vendimia-amarga",
   "titulo": "Vendimia amarga",
+  "tema": "real",
   "dificultad": "extrema",
   "autor": "Duelo Detective"
  },
  {
   "id": "el-contador",
   "titulo": "El Contador",
+  "tema": "real",
+  "dificultad": "L",
+  "autor": "Duelo Detective"
+ },
+ {
+  "id": "el-heraldo-de-ceniza",
+  "titulo": "El Heraldo de Ceniza",
+  "tema": "medieval",
   "dificultad": "L",
   "autor": "Duelo Detective"
  }

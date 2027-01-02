@@ -5,6 +5,7 @@ Los casos se leen como datos (no se ejecuta su código).
 """
 import ast, base64, json, pathlib, re, sys
 
+TEMAS = ["real", "medieval", "cyberpunk", "poderes"]
 DIFICULTADES = ["bebe", "facil", "media", "dificil", "extrema", "L"]
 RAIZ = pathlib.Path(__file__).parent / "casos"
 
@@ -24,6 +25,7 @@ def validar(c):
     for p in c["escena"] + c["pericias"]:
         assert all(k in p for k in ("id", "nombre", "texto")), f"prueba incompleta: {p}"
     assert all(isinstance(p.get("espera"), int) for p in c["pericias"]), "cada pericia necesita 'espera'"
+    assert c.get("tema", "real") in TEMAS, f"tema debe ser uno de {TEMAS}"
     pruebas = [p["id"] for p in c["escena"] + c["pericias"]]
     for p in c["pericias"]:
         assert set(p.get("pista", {}).get("escena", [])) <= set(pruebas), f"{p['id']}: pista con una escena que no existe"
@@ -55,7 +57,7 @@ def main():
         ids.add(c["id"])
         dato = base64.b64encode(json.dumps(c, ensure_ascii=False).encode()).decode()
         (RAIZ / f"{c['id']}.txt").write_text(dato, encoding="ascii")
-        indice.append({"id": c["id"], "titulo": c["titulo"], "dificultad": c["dificultad"], "autor": c.get("autor", "Anónimo")})
+        indice.append({"id": c["id"], "titulo": c["titulo"], "tema": c.get("tema", "real"), "dificultad": c["dificultad"], "autor": c.get("autor", "Anónimo")})
     indice.sort(key=lambda x: (DIFICULTADES.index(x["dificultad"]), x["titulo"]))
     (RAIZ / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(indice)} caso(s) generado(s)")

@@ -1,3 +1,4 @@
+const TEMAS = { real: 'Vida real', medieval: 'Medieval', cyberpunk: 'Cyberpunk', poderes: 'Poderes ocultos' };
 const DIFICULTADES = { bebe: 'Bebé', facil: 'Fácil', media: 'Mediana', dificil: 'Difícil', extrema: 'Extrema', L: 'L' };
 // Preguntas y minutos "esperables" según la dificultad, para el puntaje.
 const PAR = { bebe: [12, 10], facil: [25, 25], media: [35, 40], dificil: [50, 60], extrema: [70, 90], L: [90, 120] };
@@ -98,7 +99,10 @@ function vCatalogo() {
     lista[i].append(el('b', { textContent: c.titulo }), el('div', { className: 'mut', textContent: `Dificultad ${DIFICULTADES[c.dificultad] || c.dificultad} · ${estado} · por ${c.autor}` }));
   });
   return [el('h1', { textContent: 'Catálogo de casos' }), errorCatalogo ? el('p', { className: 'mut', textContent: errorCatalogo }) : null,
-    ...(INDICE ? lista : [el('p', { className: 'mut', textContent: 'Cargando…' })]),
+    ...(INDICE ? Object.keys(TEMAS).flatMap(t => {
+      const suyos = lista.filter((_, i) => (INDICE[i].tema || 'real') === t);
+      return suyos.length ? [el('h2', { textContent: TEMAS[t] }), ...suyos] : [];
+    }) : [el('p', { className: 'mut', textContent: 'Cargando…' })]),
     boton('Cambiar clave', () => { clave = ''; guardar('clave', ''); render(); }, 'full')];
 }
 
@@ -131,7 +135,8 @@ TU VERDAD PRIVADA (solo sabés esto): ${s.secreto}
 Personalidad y reglas: ${s.actitud}
 Nervios actuales: ${c.nervios}/100. Confianza en el detective: ${c.confianza}/100.
 Reglas generales:
-- Hablás en español rioplatense, como una persona real, en 1 a 4 oraciones. No narres ni salgas del personaje.
+- ${CASO.estilo || 'Hablás en español rioplatense.'}
+- Hablás como una persona real, en 1 a 4 oraciones. No narres ni salgas del personaje.
 - No regales información: respondé lo que te preguntan. Podés mentir según tu verdad privada, evadir, enojarte o negarte.
 - No inventes hechos que cambien el caso (testigos, objetos, horarios nuevos). No menciones datos que no podés saber.
 - Sé coherente con lo que ya dijiste; si te marcan una contradicción real, reaccioná.

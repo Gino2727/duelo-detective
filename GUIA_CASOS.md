@@ -7,6 +7,8 @@ Usá como modelo `jaque_en_el_alfil.py` (tiene spoilers).
 |---|---|
 | `id` | Único, en minúsculas y con guiones: `muerte-de-juan` |
 | `titulo`, `autor` | Nombre del caso y quién lo escribió |
+| `tema` | `real`, `medieval`, `cyberpunk` o `poderes` (si falta, `real`) |
+| `estilo` | Opcional: cómo hablan los personajes |
 | `dificultad` | `bebe`, `facil`, `media`, `dificil`, `extrema` o `L` |
 | `intro` | Lo que lee el jugador al empezar |
 | `mundo` | Lo que saben todos los personajes (sin la solución) |
