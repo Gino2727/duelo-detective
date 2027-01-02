@@ -30,8 +30,15 @@ function estaAbierto(clavePista) {
   if (tipo === 'p') return descubierta(CASO.pericias.find(x => x.id === id));
   return (E.abierto || []).includes(clavePista);
 }
+// En Extrema y L las pistas no brillan: hay que tocar la palabra sospechosa.
+const sinBrillo = () => ['extrema', 'L'].includes(CASO.dificultad);
+const falsa = () => avisar([{ t: 'Por ahí no hay nada.' }]);
+const palabras = (texto, tocar) => texto.split(/(\s+)/).map(w => /\S/.test(w) ? el('span', { className: 'palabra', textContent: w, onclick: tocar }) : w);
+const suelto = texto => CASO.chispas && sinBrillo() ? palabras(texto, falsa) : [texto];
 function chispa(texto, abre) {
+  abre = abre.map(x => x === 'x' ? 'x:' + texto : x);
   const hecha = abre.every(estaAbierto);
+  if (sinBrillo()) return el('span', { className: hecha ? 'hallada' : '' }, ...(hecha ? [texto + ' ✓'] : palabras(texto, () => abrirPistas(abre))));
   return el('button', { type: 'button', className: 'chispa' + (hecha ? ' abierta' : ''), textContent: texto + (hecha ? ' ✓' : ' ✨'), onclick: () => abrirPistas(abre) });
 }
 // Convierte "texto {{pista|p:id,s:id}} texto" en nodos.
@@ -39,7 +46,7 @@ function conChispas(t) {
   const partes = (t || '').split(/\{\{([^|}]*)\|([^}]*)\}\}/);
   const nodos = [];
   for (let i = 0; i < partes.length; i += 3) {
-    nodos.push(partes[i]);
+    nodos.push(...suelto(partes[i]));
     if (i + 1 < partes.length) nodos.push(chispa(partes[i + 1], partes[i + 2].split(',')));
   }
   return nodos;
@@ -54,14 +61,19 @@ function marcar(texto, yo) {
     const m = new RegExp('\\b(' + patron + ')\\b').exec(plano);
     if (m && otras.length) halladas.push({ i: m.index, f: m.index + m[0].length, abre: otras });
   }
+  const juntas = [];
+  for (const h of halladas.sort((x, y) => x.i - y.i)) {
+    const antes = juntas[juntas.length - 1];
+    if (antes && h.i < antes.f) antes.abre = [...new Set([...antes.abre, ...h.abre])];
+    else juntas.push(h);
+  }
   const nodos = [];
   let desde = 0;
-  for (const h of halladas.sort((x, y) => x.i - y.i)) {
-    if (h.i < desde) continue;
-    nodos.push(texto.slice(desde, h.i), chispa(texto.slice(h.i, h.f), h.abre));
+  for (const h of juntas) {
+    nodos.push(...suelto(texto.slice(desde, h.i)), chispa(texto.slice(h.i, h.f), h.abre));
     desde = h.f;
   }
-  nodos.push(texto.slice(desde));
+  nodos.push(...suelto(texto.slice(desde)));
   return nodos;
 }
 function abrirPistas(abre) {
@@ -71,7 +83,8 @@ function abrirPistas(abre) {
     const [tipo, id] = x.split(':');
     if (tipo === 's') return { t: '👤 Nuevo sospechoso: ' + CASO.sospechosos.find(s => s.id === id).nombre, v: 'sala', id };
     if (tipo === 'p') return { t: '🧪 Nueva pericia: ' + CASO.pericias.find(p => p.id === id).nombre, v: 'pruebas' };
-    return { t: '🎯 Nuevo móvil posible (ver en Acusar)', v: 'acusar' };
+    if (tipo === 'm') return { t: '🎯 Nuevo móvil posible (ver en Acusar)', v: 'acusar' };
+    return { t: 'Falsa alarma: eso no lleva a nada.' };
   });
   E.abierto = [...(E.abierto || []), ...nuevas]; salvar(); render();
   avisar(nombres);
@@ -80,6 +93,7 @@ let relojAviso;
 function avisar(items) {
   $('#aviso')?.remove();
   const caja = el('div', { id: 'aviso' }, ...items.map(i => boton(i.t, () => {
+    if (!i.v) return $('#aviso')?.remove();
     if (i.id) actual = i.id;
     vista = i.v; $('#aviso')?.remove(); render(); window.scrollTo(0, 0);
   }, 'full')));
@@ -192,11 +206,15 @@ function vCatalogo() {
     boton('Cambiar clave', () => { clave = ''; guardar('clave', ''); render(); }, 'full')];
 }
 
+function comoAbrir() {
+  if (sinBrillo()) return 'Acá las pistas no brillan: tocá la palabra o el dato que te resulte sospechoso, en los textos y en lo que te dicen.';
+  return 'Las pistas brillan ✨: tocalas, en los textos y en lo que te dicen.' + (['media', 'dificil'].includes(CASO.dificultad) ? ' Ojo: algunas no llevan a nada.' : '');
+}
 function vCaso() {
   return [el('h1', { textContent: CASO.titulo }), el('p', { className: 'mut', textContent: 'Dificultad ' + DIFICULTADES[CASO.dificultad] }), card(el('p', {}, ...conChispas(CASO.intro))),
     card(el('h2', { textContent: 'Cómo jugar' }), el('p', { textContent: 'Revisá la escena, pedí pericias e interrogá. En un interrogatorio podés adjuntar una prueba para confrontar. Las pericias tardan: llegan a medida que hacés preguntas. Cuando estés seguro, acusá. Cuentan el acierto, las pruebas, la cantidad de preguntas y el tiempo.' }),
       CASO.dificultad === 'L' ? el('p', { textContent: 'Nivel L: no hay lista de móviles. Lo escribís vos al acusar y la IA lo corrige.' }) : null,
-      CASO.chispas ? el('p', { textContent: 'En este caso las pistas brillan ✨. Tocalas, en los textos y en lo que te dicen, para abrir pericias, sospechosos y móviles.' }) : null),
+      CASO.chispas ? el('p', { textContent: comoAbrir() }) : null),
     boton('← Volver al catálogo', () => { salvar(); CASO = null; render(); }, 'full'),
     boton('Reiniciar el caso', () => { if (confirm('¿Borrar tu avance en este caso?')) { E = nuevo(); salvar(); render(); } }, 'full')];
 }
@@ -212,7 +230,7 @@ function vPruebas() {
     return card(el('b', { textContent: p.nombre }), el('p', {}, ...conChispas(p.texto)));
   });
   const faltan = disponibles().length < CASO.pericias.length || conocidos().length < CASO.sospechosos.length;
-  return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), el('p', { className: 'mut', textContent: CASO.chispas ? 'Se abren al tocar las pistas que brillan ✨.' : 'Aparecen cuando encontrás un motivo para pedirlas: en la escena o en lo que se dice al interrogar.' }), ...peri,
+  return [el('h2', { textContent: 'Escena del crimen' }), ...escena, el('h2', { textContent: 'Pericias' }), el('p', { className: 'mut', textContent: CASO.chispas ? comoAbrir() : 'Aparecen cuando encontrás un motivo para pedirlas: en la escena o en lo que se dice al interrogar.' }), ...peri,
     faltan ? boton('💡 Estoy trabado: pedir ayuda (−3 puntos)', pedirAyuda, 'full') : null];
 }
 
@@ -380,7 +398,7 @@ function vAcusar() {
   const checks = E.pruebas.map(id => el('label', { className: 'chk' }, el('input', { type: 'checkbox', value: id }), prueba(id).nombre));
   const escrito = CASO.dificultad === 'L';
   const libre = el('textarea', { rows: 3, maxLength: 300, value: E.movil || '', placeholder: '¿Por qué lo hizo? Escribilo con tus palabras…', oninput: () => { E.movil = libre.value; salvar(); } });
-  const campoMovil = escrito ? libre : motivos.length ? mot : el('p', { className: 'mut', textContent: 'Todavía no descubriste ningún móvil posible. Buscá pistas ✨.' });
+  const campoMovil = escrito ? libre : motivos.length ? mot : el('p', { className: 'mut', textContent: 'Todavía no descubriste ningún móvil posible. Buscá más pistas.' });
   const fallo = el('p', { className: 'mut', style: 'white-space:pre-wrap' });
   const acusar = boton('Acusar (no hay vuelta atrás)', async () => {
     const texto = (E.movil || '').trim();

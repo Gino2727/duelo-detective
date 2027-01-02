@@ -5,28 +5,30 @@ CASO = {'id': 'el-contador',
  'autor': 'Duelo Detective',
  'intro': 'Tres muertes en dos meses: un testigo en una escalera, un fiscal en la ruta, un perito por una '
           'fuga de gas. Antes de cada una llegó una carta firmada «El Contador». Los tres participaron en la '
-          'condena de Ernesto Funes, que murió preso. La cuarta carta está por llegar. Él ya sabe que estás '
-          'en el caso, y probablemente esté más cerca de lo que te gustaría.',
+          'condena de Ernesto Funes, que murió preso. {{La cuarta carta está por llegar|p:trampa}}. Él ya '
+          'sabe que estás en el caso, y probablemente esté más cerca de lo que te gustaría.',
  'mundo': 'Ernesto Funes fue condenado hace quince años y murió en prisión. Tres personas ligadas a su '
           "juicio murieron, cada una anunciada por una carta firmada 'El Contador'. La brigada que investiga "
           'trabaja en una comisaría con archivo en el subsuelo. Las muertes fueron el 3, el 19 y el 30 del '
           'mes.',
  'escena': [{'id': 'cartas',
              'nombre': 'Las tres cartas',
-             'texto': 'Impresas. Citan frases del juicio. Las tres dicen que Funes declaró haber vuelto «a '
-                      'las nueve y cuarto». Separan las ideas con una raya doble poco común: «—//».'},
+             'texto': 'Impresas. Citan frases del juicio. Las tres dicen que Funes declaró haber vuelto {{«a '
+                      'las nueve y cuarto»|p:taqui}}. Separan las ideas con una raya doble poco común: '
+                      '«—//». Por esos días la periodista {{Vera Lomas|s:vera}} publicó datos que solo tenía '
+                      'la brigada.'},
             {'id': 'publica',
              'nombre': 'Sentencia publicada',
-             'texto': 'La versión pública del juicio dice que Funes declaró haber vuelto «a las nueve y '
-                      'cuarenta».'},
+             'texto': 'La versión pública del juicio dice que Funes declaró haber vuelto {{«a las nueve y '
+                      'cuarenta»|p:taqui}}.'},
             {'id': 'expediente',
              'nombre': 'Expediente en el subsuelo',
              'texto': 'En la planilla de préstamo de la versión taquigráfica original figuran tres nombres: '
-                      'Dr. Salas, Of. Ríos y A. Weber, de Archivo.'},
+                      'Dr. Salas, {{Of. Ríos|s:rios}} y {{A. Weber|s:weber}}, de Archivo.'},
             {'id': 'foto',
              'nombre': 'Foto en el legajo de Funes',
-             'texto': 'Funes en una plaza con una nena y, de espaldas, un chico de unos diez años que no '
-                      'figura en el expediente.'},
+             'texto': 'Funes en una plaza con una nena y, de espaldas, un {{chico de unos diez '
+                      'años|p:partida}} que no figura en el expediente.'},
             {'id': 'notas',
              'nombre': 'Margen de documentos viejos',
              'texto': 'Anotaciones de archivo y de sala separadas con «—//». No están firmadas.'}],
@@ -36,49 +38,43 @@ CASO = {'id': 'el-contador',
                'requiere': ['expediente'],
                'texto': 'Dice «a las nueve y cuarto». La versión pública lo transcribió mal. Solo quien leyó '
                         'el original, o estuvo tomando nota en la sala, usaría ese dato.',
-               'pista': {'escena': [],
-                         'palabras': ['cuarto',
-                                      'cuarenta',
-                                      'transcri',
-                                      'taquigraf',
-                                      'original',
-                                      'sentencia']}},
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'trampa',
                'nombre': 'Trampa: datos falsos distintos',
                'espera': 8,
                'requiere': ['cartas', 'expediente'],
-               'texto': 'Le diste un testigo inventado distinto a cada uno: a Salas «Olga Brun», a Ríos '
-                        '«Pedro Alsina», a Weber nada. La cuarta carta llegó y menciona a «Pedro Alsina».',
-               'pista': {'escena': [],
-                         'palabras': ['filtr', 'trampa', 'dato', 'falso', 'periodista', 'public']}},
+               'texto': 'Le diste un testigo inventado distinto a cada uno: a Salas «Olga Brun», {{a '
+                        'Ríos|s:rios}} «Pedro Alsina», a Weber nada. La cuarta carta llegó y {{menciona a '
+                        '«Pedro Alsina»|p:guardia}}.',
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'guardia',
                'nombre': 'Libro de guardia y cámaras del pasillo',
                'espera': 6,
                'requiere': ['trampa'],
                'texto': 'Ríos anotó «Pedro Alsina» en el libro de guardia, que queda abierto en el mostrador '
-                        'del archivo. Después de Ríos, la única persona que se detuvo a leerlo fue Weber, al '
-                        'cerrar, durante varios minutos.'},
+                        'del archivo. Después de Ríos, la única persona que se detuvo a leerlo {{fue '
+                        'Weber|s:weber,p:asistencia}}, al cerrar, durante varios minutos.',
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'asistencia',
                'nombre': 'Planillas del curso nocturno',
                'espera': 5,
-               'texto': 'Weber figura presente las tres noches de las muertes. La firma es de ingreso, a las '
-                        '19:00; a la salida no se controla. El aula tiene una puerta trasera.',
-               'pista': {'escena': [], 'palabras': ['curso', 'clase', 'estudi', 'planilla']}},
+               'texto': 'Weber figura presente las {{tres noches de las muertes|p:peajes}}. La firma es de '
+                        'ingreso, a las 19:00; a la salida no se controla. El aula tiene una puerta trasera.',
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'peajes',
                'nombre': 'Peajes y antenas',
                'espera': 4,
                'texto': 'La noche del choque del fiscal, el teléfono de Julia Funes estaba en otra '
                         'provincia. El de Salas, cerca de la ruta. El de Weber quedó toda la noche en el '
                         'curso, sin moverse un metro.',
-               'pista': {'escena': [],
-                         'palabras': ['ruta', 'choque', 'provincia', 'viaj', 'antena', 'telefono']}},
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'partida',
                'nombre': 'Registro civil: hijos de Funes',
                'espera': 9,
                'requiere': ['foto'],
                'texto': 'Además de Julia, Funes reconoció un hijo: Andrés, anotado primero como Funes y '
-                        'luego con el apellido de su madre, Weber.',
-               'pista': {'escena': [], 'palabras': ['herman', 'hijo', 'familia', 'chico', 'nene', 'foto']}}],
+                        'luego con el apellido de su madre, {{Weber|s:weber}}.',
+               'pista': {'escena': [], 'palabras': []}}],
  'sospechosos': [{'id': 'julia',
                   'nombre': 'Julia Funes',
                   'rol': '31 años, hija de Funes',
@@ -116,8 +112,8 @@ CASO = {'id': 'el-contador',
                              'anotado nada. Con trato justo recordás el libro.',
                   'reacciones': {'trampa': 'Pánico total, decís que te quieren incriminar.',
                                  'guardia': 'Aliviada; recordás que Weber se queda leyendo.'},
-                  'pista': {'escena': ['expediente'], 'palabras': ['rios', 'custodia']},
-                  'porque': 'Pidió el expediente original.'},
+                  'pista': {'escena': [], 'palabras': []},
+                  'porque': 'Custodia las evidencias.'},
                  {'id': 'vera',
                   'nombre': 'Vera Lomas',
                   'rol': '44 años, periodista',
@@ -129,7 +125,7 @@ CASO = {'id': 'el-contador',
                   'actitud': 'Negociadora: pide algo a cambio de cada dato; cuida su fuente.',
                   'reacciones': {'publica': 'Recordás al empleado si además te preguntan quién conoce el '
                                             'original.'},
-                  'pista': {'escena': ['publica'], 'palabras': ['vera', 'periodista', 'prensa', 'filtr']},
+                  'pista': {'escena': [], 'palabras': []},
                   'porque': 'Publica detalles antes que nadie.'},
                  {'id': 'weber',
                   'nombre': 'Andrés Weber',
@@ -148,8 +144,8 @@ CASO = {'id': 'el-contador',
                                  'asistencia': 'Calma exacta; decís que la planilla es la regla.',
                                  'partida': 'Silencio largo; después hablás de tu padre con voz distinta.',
                                  'notas': 'Decís que esa raya la usa medio archivo.'},
-                  'pista': {'escena': ['expediente'], 'palabras': ['weber', 'archivo', 'archivero']},
-                  'porque': 'Figura en la planilla del archivo.'}],
+                  'pista': {'escena': [], 'palabras': []},
+                  'porque': 'Trabaja en el Archivo.'}],
  'solucion': {'culpable': 'weber',
               'motivo': 0,
               'motivos': ['Cobrar una por una las culpas de la condena de su padre',
@@ -159,4 +155,13 @@ CASO = {'id': 'el-contador',
               'claves': ['cartas', 'taqui', 'guardia', 'asistencia', 'notas', 'partida'],
               'relato': 'Weber, hijo de Funes, conocía el juicio palabra por palabra. Su coartada era una '
                         'firma de ingreso. Leyó el dato falso en el libro de guardia para que la trampa '
-                        'señalara a Ríos, y marcaba las ideas igual en las cartas que en los márgenes.'}}
+                        'señalara a Ríos, y marcaba las ideas igual en las cartas que en los márgenes.'},
+ 'chispas': True,
+ 'menciones': [['rios|mariana', ['s:rios']],
+               ['vera|periodista', ['s:vera']],
+               ['weber', ['s:weber']],
+               ['nueve y cuarto', ['p:taqui']],
+               ['alsina|libro de guardia', ['p:guardia']],
+               ['curso', ['p:asistencia']],
+               ['peajes?|antenas?', ['p:peajes']],
+               ['medio hermano|andres', ['p:partida']]]}

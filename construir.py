@@ -39,14 +39,27 @@ def validar(c):
         assert set(s.get("pista", {}).get("escena", [])) <= set(pruebas), f"{s['id']}: pista con una prueba que no existe"
     assert any("pista" not in s for s in c["sospechosos"]), "al menos un sospechoso debe conocerse desde el principio"
     if c.get("chispas"):
-        textos = [c["intro"]] + [p["texto"] for p in c["escena"] + c["pericias"]]
-        destinos = [x for t in textos for m in re.findall(r"\{\{[^|}]*\|([^}]*)\}\}", t) for x in m.split(",")]
-        destinos += [x for _, abre in c.get("menciones", []) for x in abre]
-        validos = {"p:" + p["id"] for p in c["pericias"]} | {"s:" + s["id"] for s in c["sospechosos"]}
+        # Recorre el caso solo con lo escrito: nada puede depender de que la IA diga una palabra justa.
+        marcas = lambda t: [x for m in re.findall(r"\{\{[^|}]*\|([^}]*)\}\}", t) for x in m.split(",")]
+        validos = {"x"} | {"p:" + p["id"] for p in c["pericias"]} | {"s:" + s["id"] for s in c["sospechosos"]}
         validos |= {f"m:{i}" for i in range(len(c["solucion"]["motivos"]))}
+        textos = [c["intro"]] + [p["texto"] for p in c["escena"] + c["pericias"]]
+        destinos = [x for t in textos for x in marcas(t)] + [x for _, abre in c.get("menciones", []) for x in abre]
         assert set(destinos) <= validos, f"chispas que no llevan a nada conocido: {set(destinos) - validos}"
-        ocultos = {"p:" + p["id"] for p in c["pericias"] if "pista" in p} | {"s:" + s["id"] for s in c["sospechosos"] if "pista" in s}
-        assert ocultos <= set(destinos), f"nada abre: {ocultos - set(destinos)}"
+        pruebas = {p["id"] for p in c["escena"]}
+        abiertos = {x for t in [c["intro"]] + [p["texto"] for p in c["escena"]] for x in marcas(t)}
+        while True:
+            hay = [p for p in c["pericias"] if p["id"] not in pruebas and ("p:" + p["id"] in abiertos
+                   or ("pista" not in p and set(p.get("requiere", [])) <= pruebas))]
+            if not hay:
+                break
+            for p in hay:
+                pruebas.add(p["id"]); abiertos |= set(marcas(p["texto"]))
+        faltan = [p["id"] for p in c["pericias"] if p["id"] not in pruebas]
+        faltan += [s["id"] for s in c["sospechosos"] if "pista" in s and "s:" + s["id"] not in abiertos]
+        if c["dificultad"] != "L":
+            faltan += [f"móvil {i}" for i in range(len(c["solucion"]["motivos"])) if f"m:{i}" not in abiertos]
+        assert not faltan, f"no se puede llegar sin la IA a: {faltan}"
     sol = c["solucion"]
     assert sol["culpable"] in [s["id"] for s in c["sospechosos"]], "el culpable no es un sospechoso"
     assert 0 <= sol["motivo"] < len(sol["motivos"]), "motivo fuera de rango"

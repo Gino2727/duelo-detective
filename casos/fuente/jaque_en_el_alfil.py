@@ -71,7 +71,8 @@ CASO = {'id': 'jaque-en-el-alfil',
                'nombre': 'Consultar quién puede leer esa posición',
                'espera': 1,
                'texto': 'Vidal enseñaba esos finales a una sola persona: {{Lucía Ferreyra|s:lucia}}. Los '
-                        'vieron {{discutir por un torneo|m:2}} la semana pasada.',
+                        'vieron {{discutir por un torneo|m:2}} la semana pasada. Ella asegura que esa noche '
+                        'jugaba {{por internet|p:online}}.',
                'pista': {'escena': [], 'palabras': []}},
               {'id': 'partidas',
                'nombre': 'Revisar los recortes de partidas famosas del club',
@@ -83,7 +84,7 @@ CASO = {'id': 'jaque-en-el-alfil',
                'nombre': 'Revisar la lista de cargos del club',
                'espera': 0,
                'texto': 'Presidente: E. Vidal. Tesorero: {{Marcos Ledesma|s:marcos}}. Encargada: Rosa '
-                        'Benítez.',
+                        'Benítez. Varios socios suelen cenar en la parrilla de {{Julián|s:julian,p:cuenta}}.',
                'pista': {'escena': [], 'palabras': []}},
               {'id': 'autos',
                'nombre': 'Averiguar de quién es el auto',

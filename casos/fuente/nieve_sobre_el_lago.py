@@ -3,72 +3,74 @@ CASO = {'id': 'nieve-sobre-el-lago',
  'titulo': 'Nieve sobre el lago',
  'dificultad': 'dificil',
  'autor': 'Duelo Detective',
- 'intro': 'Bariloche, martes. Una nevada dejó aislada la hostería. El doctor Hugo Lanari (64), psiquiatra, '
-          'apareció muerto en su estudio, cerrado por dentro. Varios huéspedes juran haber escuchado su voz '
-          'a las 23:00. Todos tienen algo que callar, y el que mejor coartada tiene no siempre es el que '
-          'dice la verdad.',
+ 'intro': 'Bariloche, martes. {{Una nevada|p:nieve}} dejó aislada la hostería. El doctor Hugo Lanari (64), '
+          'psiquiatra, apareció muerto en su estudio, cerrado por dentro. Varios huéspedes juran haber '
+          '{{escuchado su voz a las 23:00|p:audio}}. Todos tienen algo que callar, y el que mejor coartada '
+          'tiene no siempre es el que dice la verdad.',
  'mundo': 'El psiquiatra Hugo Lanari murió el lunes a la noche en su estudio de una hostería aislada por la '
           'nieve. Se cenó a las 20:30 y Lanari se retiró a las 21:00. A las 23:00 se oyó su voz dictando '
           'detrás de la puerta. Estaba escribiendo un libro sobre casos antiguos.',
  'escena': [{'id': 'estudio',
              'nombre': 'El estudio',
-             'texto': 'Golpe en la nuca. La puerta tiene un pestillo que se traba solo al cerrarse desde '
-                      'afuera. La estufa estaba al máximo; la habitación, sofocante.'},
+             'texto': 'Golpe en la nuca. La puerta tiene un {{pestillo|x}} que se traba solo al cerrarse '
+                      'desde afuera. La estufa estaba al máximo; la habitación, {{sofocante|p:digestion}}.'},
             {'id': 'escritorio',
              'nombre': 'Escritorio',
-             'texto': 'Un parlante inteligente, un grabador digital y un manuscrito abierto en «Caso T.: el '
-                      'chico del muelle». Las páginas siguientes fueron arrancadas.'},
+             'texto': 'Un parlante inteligente, un grabador digital y un manuscrito abierto en {{«Caso T.: '
+                      'el chico del muelle»|m:1}}. Las páginas siguientes fueron arrancadas.'},
             {'id': 'ventana',
              'nombre': 'Ventana y jardín',
-             'texto': 'Ventana cerrada. La nieve alrededor no tiene una sola huella.'},
+             'texto': 'Ventana cerrada. La nieve alrededor no tiene {{una sola huella|x}}.'},
             {'id': 'chimenea',
              'nombre': 'Chimenea del salón',
-             'texto': 'Restos de hojas quemadas. Se lee un sello de clínica y el nombre «Tomás M...».'},
+             'texto': 'Restos de hojas quemadas. Se lee un {{sello de clínica|p:ficha}} y el nombre «Tomás '
+                      'M...». Entre las cenizas queda también una {{factura impaga de la hostería|m:2}}.'},
             {'id': 'cajon',
              'nombre': 'Cajón forzado',
-             'texto': 'El cajón donde Lanari guardaba documentos está forzado. Falta un testamento que él '
-                      'mismo mencionó en la cena.'}],
+             'texto': 'El cajón donde Lanari guardaba documentos está forzado. {{Falta un testamento|m:0}} '
+                      'que él mismo mencionó en la cena. El testamento anterior nombraba a su ex, {{Paula '
+                      'Sáenz|s:paula}}; hay quien habla de {{celos|m:3}}.'}],
  'pericias': [{'id': 'forense',
                'nombre': 'Autopsia preliminar',
                'espera': 0,
                'texto': 'Por la temperatura del cuerpo, muerte entre las 21:00 y las 23:30. La estufa al '
-                        'máximo vuelve poco confiable ese cálculo.'},
+                        'máximo vuelve poco confiable ese cálculo. La cena la sirvió el cocinero, {{Tomás '
+                        'Bianchi|s:tomas}}.'},
               {'id': 'digestion',
                'nombre': 'Análisis del contenido gástrico',
                'espera': 6,
                'requiere': ['forense'],
                'texto': 'La cena de las 20:30 casi no había empezado a digerirse. Murió no más de una hora '
                         'después de comer: antes de las 21:30.',
-               'pista': {'escena': [],
-                         'palabras': ['cena', 'cene', 'comi\\b', 'comida', 'cocin', 'estomago']}},
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'audio',
                'nombre': 'Transcripción de lo que se oyó a las 23:00',
                'espera': 2,
-               'texto': 'Testigos recuerdan la frase: «Anoto que todavía no cae un solo copo, así que mañana '
-                        'podré irme temprano».',
-               'pista': {'escena': [], 'palabras': ['voz', 'escuch', 'oimos', 'oyo', 'oyeron', 'dictan']}},
+               'texto': 'Testigos recuerdan la frase: «Anoto que {{todavía no cae un solo copo|p:parlante}}, '
+                        'así que mañana podré irme temprano». El que pidió silencio para escucharla fue un '
+                        'huésped, {{Martín Quiroga|s:martin}}.',
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'nieve',
                'nombre': 'Parte meteorológico',
                'espera': 2,
                'texto': 'La nevada empezó a las 21:40 y a las 23:00 era intensa. El estudio tiene ventana '
                         'sin cortina.',
-               'pista': {'escena': ['ventana'], 'palabras': ['nev', 'nieve', 'copo', 'clima', 'tiempo']}},
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'parlante',
                'nombre': 'Historial del parlante',
                'espera': 6,
                'requiere': ['escritorio', 'audio'],
                'texto': 'A las 21:18 se programó desde el propio aparato, por voz no identificada, la '
                         'reproducción de un dictado antiguo a las 23:00.',
-               'pista': {'escena': [],
-                         'palabras': ['parlante', 'graba', 'audio', 'reproduc', 'dictado', 'aparato']}},
+               'pista': {'escena': [], 'palabras': []}},
               {'id': 'ficha',
                'nombre': 'Archivo de la antigua clínica',
                'espera': 8,
                'requiere': ['chimenea'],
                'texto': 'Paciente Tomás Medina, 16 años, tratado tras la muerte de un compañero en un '
                         'muelle. Lanari anotó sospechas de que no fue accidente. Años después el paciente '
-                        'cambió su apellido por el materno: Quiroga.',
-               'pista': {'escena': [], 'palabras': ['clinica', 'paciente', 'muelle', 'tomas', 'chico']}}],
+                        'cambió su apellido por el materno: {{Quiroga|s:martin}}.',
+               'pista': {'escena': [], 'palabras': []}}],
  'sospechosos': [{'id': 'paula',
                   'nombre': 'Paula Sáenz',
                   'rol': '50 años, ex esposa de Lanari',
@@ -82,7 +84,7 @@ CASO = {'id': 'nieve-sobre-el-lago',
                              'vas a cargar con el homicidio o te acorralan con el cajón y la digestión.',
                   'reacciones': {'cajon': 'Te tensás muchísimo.',
                                  'digestion': 'Dudás; estás a punto de decir lo que viste.'},
-                  'pista': {'escena': ['cajon'], 'palabras': ['paula', 'esposa', 'testamento']},
+                  'pista': {'escena': [], 'palabras': []},
                   'porque': 'El testamento la afectaba.'},
                  {'id': 'susana',
                   'nombre': 'Susana Ortiz',
@@ -113,8 +115,8 @@ CASO = {'id': 'nieve-sobre-el-lago',
                                  'parlante': 'Sugerís que Lanari lo programaba.',
                                  'ficha': 'Larga pausa, voz helada.',
                                  'nieve': 'Decís que un viejo se distrae.'},
-                  'pista': {'escena': ['audio'], 'palabras': ['martin', 'medico', 'cartas']},
-                  'porque': 'Estaba entre quienes oyeron la voz.'},
+                  'pista': {'escena': [], 'palabras': []},
+                  'porque': 'Es uno de los huéspedes.'},
                  {'id': 'tomas',
                   'nombre': 'Tomás Bianchi',
                   'rol': '28 años, cocinero',
@@ -125,8 +127,8 @@ CASO = {'id': 'nieve-sobre-el-lago',
                              'voz de hombre joven. A las 22:00 te sumaste a las cartas.',
                   'actitud': 'Nervioso, desconfiado, teme que lo culpen por llamarse Tomás.',
                   'reacciones': {'chimenea': 'Te asustás por el nombre y jurás que no sos vos.'},
-                  'pista': {'escena': ['chimenea'], 'palabras': ['tomas', 'cocin', 'cena']},
-                  'porque': 'Un nombre en los papeles quemados.'}],
+                  'pista': {'escena': [], 'palabras': []},
+                  'porque': 'Trabaja en la hostería.'}],
  'solucion': {'culpable': 'martin',
               'motivo': 1,
               'motivos': ['Cobrar la herencia del testamento',
@@ -136,4 +138,13 @@ CASO = {'id': 'nieve-sobre-el-lago',
               'claves': ['digestion', 'audio', 'nieve', 'parlante', 'ficha'],
               'relato': 'Lanari murió antes de las 21:30. La voz de las 23:00 decía que no nevaba, con nieve '
                         'intensa: era una grabación programada a las 21:18. La coartada de las cartas no '
-                        'vale nada. El archivo muestra que Martín Quiroga era Tomás Medina.'}}
+                        'vale nada. El archivo muestra que Martín Quiroga era Tomás Medina.'},
+ 'chispas': True,
+ 'menciones': [['paula|ex esposa', ['s:paula']],
+               ['martin|quiroga', ['s:martin']],
+               ['tomas|cocinero', ['s:tomas']],
+               ['nevada|nieve|nevar', ['p:nieve']],
+               ['cena|comimos|comio', ['p:digestion']],
+               ['voz', ['p:audio']],
+               ['muelle|clinica', ['p:ficha']],
+               ['libro|manuscrito', ['m:1']]]}
