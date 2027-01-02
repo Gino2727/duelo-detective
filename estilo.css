@@ -13,7 +13,7 @@ button{cursor:pointer}button.pri{background:var(--ac);color:#171200;border:0;fon
 button:disabled{opacity:.45}
 .full{width:100%;margin-top:8px;text-align:left}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#151920;border-top:1px solid #2a2f3a}
-nav button{flex:1;border:0;border-radius:0;background:none;font-size:.82rem;padding:16px 2px}
+nav button{flex:1;min-width:0;border:0;border-radius:0;background:none;font-size:.82rem;padding:16px 2px}
 nav button.on{color:var(--ac);font-weight:700}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
 .tabs button{white-space:nowrap}.tabs .on{border-color:var(--ac);color:var(--ac)}

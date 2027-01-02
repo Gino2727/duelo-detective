@@ -88,7 +88,7 @@ async function abrir(id) {
     CASO = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0))));
   } catch { errorCatalogo = 'No pude abrir ese caso.'; return render(); }
   E = leer('caso_' + id, nuevo()); pendientes = {}; avisos = {}; borradores = {};
-  actual = CASO.sospechosos[0].id; vista = 'caso'; errorCatalogo = ''; render(); window.scrollTo(0, 0);
+  actual = CASO.sospechosos[0].id; vista = 'caso'; mesa = null; errorCatalogo = ''; render(); window.scrollTo(0, 0);
 }
 
 function vCatalogo() {
@@ -199,12 +199,34 @@ function vSala() {
     sel, form];
 }
 
+// Laboratorio de poderes: el poder funciona si se cumplen todas las condiciones de la regla.
+const funciona = combo => CASO.solucion.regla.every((r, i) => r < 0 || combo[i] === r);
+let mesa = null;
+function vLab() {
+  const L = CASO.laboratorio, hechas = E.lab || [], quedan = L.intentos - hechas.length;
+  if (!mesa || mesa.length !== L.factores.length) mesa = [...L.conocido];
+  const selects = L.factores.map((f, i) => {
+    const s = el('select', { onchange: () => mesa[i] = +s.value }, ...f.opciones.map((o, j) => el('option', { value: j, textContent: o })));
+    s.value = mesa[i];
+    return el('label', {}, el('div', { className: 'mut', textContent: f.nombre }), s);
+  });
+  const probar = boton(quedan > 0 ? `⚗️ Probar (quedan ${quedan})` : 'No quedan intentos', () => {
+    if (hechas.some(h => h.join() === mesa.join()) || mesa.join() === L.conocido.join()) return alert('Esa combinación ya la tenés.');
+    (E.lab ||= []).push([...mesa]); salvar(); render();
+  }, 'pri full');
+  probar.disabled = quedan <= 0;
+  const filas = [L.conocido, ...hechas].map((c, n) => card(
+    el('b', { textContent: (n ? `Prueba ${n}: ` : 'La noche del hecho: ') + (funciona(c) ? '✅ ' + L.exito : '❌ ' + L.fallo) }),
+    el('div', { className: 'mut', textContent: c.map((v, i) => L.factores[i].opciones[v]).join(' · ') })));
+  return [el('h2', { textContent: 'Laboratorio' }), card(el('p', { textContent: L.intro })), card(...selects, probar), ...filas];
+}
+
 function vNotas() {
   const t = el('textarea', { rows: 16, value: E.notas, placeholder: 'Horarios, contradicciones, hipótesis…', oninput: () => { E.notas = t.value; salvar(); } });
   return [el('h2', { textContent: 'Tu libreta' }), t];
 }
 
-function evaluar(culpable, motivo, elegidas) {
+function evaluar(culpable, motivo, elegidas, regla = []) {
   const S = CASO.solucion;
   const ok = culpable === S.culpable;
   const aciertos = elegidas.filter(x => S.claves.includes(x)).length, sobran = elegidas.length - aciertos;
@@ -212,17 +234,27 @@ function evaluar(culpable, motivo, elegidas) {
   const [parPreg, parMin] = PAR[CASO.dificultad];
   const pPreg = Math.max(0, 8 * (1 - Math.max(0, E.preguntas - parPreg) / parPreg));
   const pTiempo = Math.max(0, 7 * (1 - Math.max(0, E.seg / 60 - parMin) / parMin));
-  let total = Math.round((ok ? 40 : 0) + (motivo === S.motivo ? 15 : 0) + pPruebas + pPreg + pTiempo - 3 * (E.ayudas?.length || 0));
+  // Con poderes, deducir la regla pesa tanto como encontrar al culpable.
+  let reglaOk = null, pRegla = 0, base = (ok ? 40 : 0) + (motivo === S.motivo ? 15 : 0) + pPruebas;
+  if (S.regla) {
+    reglaOk = S.regla.filter((r, i) => r === regla[i]).length;
+    const condiciones = S.regla.filter(r => r >= 0).length;
+    const bien = S.regla.filter((r, i) => r >= 0 && r === regla[i]).length;
+    const inventadas = S.regla.filter((r, i) => r < 0 && regla[i] >= 0).length;
+    pRegla = 30 * Math.max(0, bien - inventadas) / condiciones;
+    base = (ok ? 30 : 0) + (motivo === S.motivo ? 10 : 0) + pPruebas / 2 + pRegla;
+  }
+  let total = Math.round(base + pPreg + pTiempo - 3 * (E.ayudas?.length || 0));
   total = Math.max(0, total);
   if (!ok) total = Math.min(total, 35);
   const rango = total >= 92 && ['extrema', 'L'].includes(CASO.dificultad) ? 'A la altura de L' : total >= 78 ? 'Detective' : total >= 60 ? 'Inspector' : total >= 40 ? 'Agente' : 'Cadete';
-  return { total, rango, ok, motivoOk: motivo === S.motivo, aciertos, sobran, preguntas: E.preguntas, tiempo: reloj() };
+  return { total, rango, ok, motivoOk: motivo === S.motivo, aciertos, sobran, reglaOk, preguntas: E.preguntas, tiempo: reloj() };
 }
 
 function vAcusar() {
   const S = CASO.solucion, r = E.informe;
   if (r) return [el('h1', { textContent: `${r.total}/100 · ${r.rango}` }),
-    card(el('p', { textContent: `Culpable: ${r.ok ? '✅' : '❌'}\nMóvil: ${r.motivoOk ? '✅' : '❌'}\nPruebas clave: ${r.aciertos} de ${S.claves.length} (de más: ${r.sobran})\nPreguntas: ${r.preguntas} · Tiempo: ${r.tiempo}`, style: 'white-space:pre-wrap' }),
+    card(el('p', { textContent: `Culpable: ${r.ok ? '✅' : '❌'}\nMóvil: ${r.motivoOk ? '✅' : '❌'}\n${S.regla ? `Regla del poder: ${r.reglaOk} de ${S.regla.length} factores\n` : ''}Pruebas clave: ${r.aciertos} de ${S.claves.length} (de más: ${r.sobran})\nPreguntas: ${r.preguntas} · Tiempo: ${r.tiempo}`, style: 'white-space:pre-wrap' }),
       el('p', { className: 'mut', textContent: 'Es un puntaje de juego, no una medición de IQ.' })),
     card(el('h2', { textContent: 'Lo que pasó' }), el('p', { textContent: S.relato }), el('p', { className: 'mut', textContent: 'Pruebas clave: ' + S.claves.map(i => prueba(i).nombre).join(', ') })),
     el('h2', { textContent: 'Lo que estaban pensando' }),
@@ -230,21 +262,25 @@ function vAcusar() {
       ...E.chats[s.id].turnos.map(t => el('p', { className: 'mut', textContent: `«${t.yo}» → ${t.el.pensamiento || '—'}` }))))];
   const quien = el('select', {}, ...CASO.sospechosos.map(s => el('option', { value: s.id, textContent: s.nombre })));
   const mot = el('select', {}, ...S.motivos.map((m, i) => ({ m, i })).sort((a, b) => a.m.localeCompare(b.m)).map(o => el('option', { value: o.i, textContent: o.m })));
+  const reglas = (CASO.laboratorio?.factores || []).map(f => {
+    const s = el('select', { className: 'regla' }, el('option', { value: -1, textContent: 'No importa' }), ...f.opciones.map((o, j) => el('option', { value: j, textContent: 'Tiene que ser: ' + o })));
+    return el('label', {}, el('div', { className: 'mut', textContent: f.nombre }), s);
+  });
   const checks = E.pruebas.map(id => el('label', { className: 'chk' }, el('input', { type: 'checkbox', value: id }), prueba(id).nombre));
-  return [el('h2', { textContent: 'Acusación formal' }), card('Culpable', quien, 'Móvil', mot, el('p', { textContent: 'Pruebas que lo demuestran (solo las que importan):' }),
+  return [el('h2', { textContent: 'Acusación formal' }), card('Culpable', quien, 'Móvil', mot, reglas.length ? el('div', {}, el('p', { textContent: '¿Cuál es la regla del poder?' }), ...reglas) : null, el('p', { textContent: 'Pruebas que lo demuestran (solo las que importan):' }),
     ...(checks.length ? checks : [el('p', { className: 'mut', textContent: 'Todavía no reuniste pruebas.' })]),
     boton('Acusar (no hay vuelta atrás)', () => { if (!confirm('¿Cerrar el caso?')) return;
-      E.informe = evaluar(quien.value, +mot.value, [...document.querySelectorAll('.chk input:checked')].map(i => i.value)); salvar(); render(); window.scrollTo(0, 0); }, 'pri full'))];
+      E.informe = evaluar(quien.value, +mot.value, [...document.querySelectorAll('.chk input:checked')].map(i => i.value), [...document.querySelectorAll('select.regla')].map(i => +i.value)); salvar(); render(); window.scrollTo(0, 0); }, 'pri full'))];
 }
 
-const VISTAS = { caso: ['Expediente', vCaso], pruebas: ['Evidencia', vPruebas], sala: ['Interrogar', vSala], notas: ['Libreta', vNotas], acusar: ['Acusar', vAcusar] };
+const VISTAS = { caso: ['Expediente', vCaso], pruebas: ['Evidencia', vPruebas], sala: ['Interrogar', vSala], lab: ['Laboratorio', vLab], notas: ['Libreta', vNotas], acusar: ['Acusar', vAcusar] };
 function render() {
   const activo = document.activeElement?.placeholder === 'Tu pregunta…';
   $('#top').replaceChildren(el('span', { textContent: '🕵️ Duelo Detective' }), clave && CASO ? el('span', { id: 'reloj', textContent: '⏱ ' + reloj() }) : '');
   const pantalla = !clave ? pantallaClave() : CASO ? VISTAS[vista][1]() : vCatalogo();
   $('#app').replaceChildren(...pantalla.filter(Boolean));
   $('#nav').style.display = clave && CASO ? 'flex' : 'none';
-  $('#nav').replaceChildren(...(clave && CASO ? Object.entries(VISTAS).map(([k, [n]]) => boton(n, () => { vista = k; render(); window.scrollTo(0, 0); }, k === vista ? 'on' : '')) : []));
+  $('#nav').replaceChildren(...(clave && CASO ? Object.entries(VISTAS).filter(([k]) => k !== 'lab' || CASO.laboratorio).map(([k, [n]]) => boton(n, () => { vista = k; render(); window.scrollTo(0, 0); }, k === vista ? 'on' : '')) : []));
   if (activo) document.querySelector('input[placeholder="Tu pregunta…"]')?.focus();
 }
 render();

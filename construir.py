@@ -40,6 +40,10 @@ def validar(c):
     assert 0 <= sol["motivo"] < len(sol["motivos"]), "motivo fuera de rango"
     assert sol["claves"] and set(sol["claves"]) <= set(pruebas), "claves inválidas"
     assert sol["relato"], "falta el relato"
+    if "laboratorio" in c:
+        f = c["laboratorio"]["factores"]
+        assert len(sol["regla"]) == len(f) == len(c["laboratorio"]["conocido"]), "regla y conocido deben tener un valor por factor"
+        assert all(-1 <= r < len(x["opciones"]) for r, x in zip(sol["regla"], f)), "regla fuera de rango"
 
 
 def main():

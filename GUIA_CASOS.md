@@ -20,6 +20,10 @@ Usá como modelo `jaque_en_el_alfil.py` (tiene spoilers).
 `secreto` es lo único que ese personaje sabe. `reacciones` indica cómo actúa ante una prueba (`id de prueba: indicación`).
 `motivo` es la posición del correcto en `motivos`, empezando en 0.
 
+## Casos con poderes ocultos
+
+Agregá `laboratorio`: `{intro, factores: [{id, nombre, opciones}], intentos, conocido, exito, fallo}` y en `solucion` una `regla`: un número por factor (la opción que se necesita, o `-1` si no importa). Ver `el_reloj_de_ambar.py`.
+
 ## Publicarlo
 
 Subí el archivo a `casos/fuente/` (o mandá un pull request). GitHub ejecuta `construir.py`, que revisa el caso y lo agrega al catálogo. A mano: `python construir.py`.

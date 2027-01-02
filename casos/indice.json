@@ -28,6 +28,13 @@
   "autor": "Duelo Detective"
  },
  {
+  "id": "el-reloj-de-ambar",
+  "titulo": "El reloj de ámbar",
+  "tema": "poderes",
+  "dificultad": "media",
+  "autor": "Duelo Detective"
+ },
+ {
   "id": "el-testamento-del-baron",
   "titulo": "El testamento del barón",
   "tema": "medieval",
