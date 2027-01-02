@@ -23,4 +23,9 @@ nav button.on{color:var(--ac);font-weight:700}
 .bar{height:6px;background:#2a2f3a;border-radius:3px;margin:6px 0 10px}.bar i{display:block;height:100%;border-radius:3px;background:var(--ac);transition:width .6s}
 .fila{display:flex;gap:6px;margin-top:8px}.fila input{flex:1}.fila button{width:auto}
 a{color:var(--ac);font-weight:700}ol{padding-left:20px}li{margin:6px 0}
+.chispa{display:inline;padding:0 5px;border-radius:6px;border:1px dashed var(--ac);background:#3a2f16;color:#ffd98a;white-space:normal;text-align:left;animation:brillo 1.6s ease-in-out infinite}
+.chispa.abierta{animation:none;border-style:solid;border-color:#4b5262;background:none;color:var(--mut)}
+@keyframes brillo{50%{box-shadow:0 0 10px var(--ac)}}
+@media (prefers-reduced-motion:reduce){.chispa{animation:none}}
+#aviso{position:fixed;left:10px;right:10px;bottom:70px;z-index:3;max-width:620px;margin:0 auto}#aviso button{background:#2c3444;border-color:var(--ac)}
 .chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.chk input{width:auto;margin-top:4px}

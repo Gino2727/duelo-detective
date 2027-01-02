@@ -26,6 +26,10 @@ Los sospechosos también pueden tener `pista` (pruebas o palabras que los revela
 
 Agregá `laboratorio`: `{intro, factores: [{id, nombre, opciones}], intentos, conocido, exito, fallo}` y en `solucion` una `regla`: un número por factor (la opción que se necesita, o `-1` si no importa). Ver `el_reloj_de_ambar.py`.
 
+## Pistas que brillan (`chispas`)
+
+Con `"chispas": True`, nada se abre solo. En `intro` y en los textos de pruebas se marca cada pista así: `{{texto visible|p:pericia,s:sospechoso,m:0}}` (`m:` es la posición del móvil). `menciones` hace lo mismo con las respuestas de los sospechosos: `["julian|parrilla", ["s:julian", "p:cuenta"]]`, en minúsculas y sin tildes. Las pericias y sospechosos ocultos llevan `"pista": {"escena": [], "palabras": []}`. Ver `jaque_en_el_alfil.py`.
+
 ## Publicarlo
 
 Subí el archivo a `casos/fuente/` (o mandá un pull request). GitHub ejecuta `construir.py`, que revisa el caso y lo agrega al catálogo. A mano: `python construir.py`.

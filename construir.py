@@ -38,6 +38,15 @@ def validar(c):
     for s in c["sospechosos"]:
         assert set(s.get("pista", {}).get("escena", [])) <= set(pruebas), f"{s['id']}: pista con una prueba que no existe"
     assert any("pista" not in s for s in c["sospechosos"]), "al menos un sospechoso debe conocerse desde el principio"
+    if c.get("chispas"):
+        textos = [c["intro"]] + [p["texto"] for p in c["escena"] + c["pericias"]]
+        destinos = [x for t in textos for m in re.findall(r"\{\{[^|}]*\|([^}]*)\}\}", t) for x in m.split(",")]
+        destinos += [x for _, abre in c.get("menciones", []) for x in abre]
+        validos = {"p:" + p["id"] for p in c["pericias"]} | {"s:" + s["id"] for s in c["sospechosos"]}
+        validos |= {f"m:{i}" for i in range(len(c["solucion"]["motivos"]))}
+        assert set(destinos) <= validos, f"chispas que no llevan a nada conocido: {set(destinos) - validos}"
+        ocultos = {"p:" + p["id"] for p in c["pericias"] if "pista" in p} | {"s:" + s["id"] for s in c["sospechosos"] if "pista" in s}
+        assert ocultos <= set(destinos), f"nada abre: {ocultos - set(destinos)}"
     sol = c["solucion"]
     assert sol["culpable"] in [s["id"] for s in c["sospechosos"]], "el culpable no es un sospechoso"
     assert 0 <= sol["motivo"] < len(sol["motivos"]), "motivo fuera de rango"
