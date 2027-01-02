@@ -30,6 +30,10 @@ Agregá `laboratorio`: `{intro, factores: [{id, nombre, opciones}], intentos, co
 
 Con `"chispas": True`, nada se abre solo. En `intro` y en los textos de pruebas se marca cada pista así: `{{texto visible|p:pericia,s:sospechoso,m:0}}` (`m:` es la posición del móvil). `menciones` hace lo mismo con las respuestas de los sospechosos: `["julian|parrilla", ["s:julian", "p:cuenta"]]`, en minúsculas y sin tildes. Las pericias y sospechosos ocultos llevan `"pista": {"escena": [], "palabras": []}`. Ver `jaque_en_el_alfil.py`.
 
+## Móvil en nivel L
+
+En los casos `L` no se muestra la lista de móviles: el jugador lo escribe y la IA lo compara con `motivos[motivo]` y `relato`. Por eso el móvil correcto tiene que estar escrito claro y completo.
+
 ## Publicarlo
 
 Subí el archivo a `casos/fuente/` (o mandá un pull request). GitHub ejecuta `construir.py`, que revisa el caso y lo agrega al catálogo. A mano: `python construir.py`.
